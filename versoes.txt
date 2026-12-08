@@ -591,3 +591,8 @@ eram ajustes da mesma novidade.
                  numa tecla própria. Nova chave de assinatura (a antiga se perdeu).
 1.0.288          Orbe do Recomeço: vendido pelo Mercador Anão por 24 barras de ouro, deixa trocar de classe (sem os itens do
                  kit). Tecla das habilidades das armas de fogo: V.
+1.0.289 – 1.0.295   Revólver de Mana: arma de fogo nova (receita: ferro, essência de mana, estrela de mana, Cristal Instável,
+                 besta e botão de pedra). Tambor de 6 balas; o esquerdo atira, o direito mira (zoom). A bala é um projétil de
+                 mana muito rápido, 100% preciso e com alcance até onde você enxerga; 7 de dano (9 mirando). Recarrega no R ou
+                 atirando com o tambor vazio: 1 de mana por recarga, que também gasta 1 de durabilidade. Gira na mão ao sacar,
+                 Y inspeciona e tem mira própria com as balas em arco. Usa a Árvore do Atirador.
