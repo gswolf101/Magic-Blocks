@@ -596,3 +596,5 @@ eram ajustes da mesma novidade.
                  mana muito rápido, 100% preciso e com alcance até onde você enxerga; 7 de dano (9 mirando). Recarrega no R ou
                  atirando com o tambor vazio: 1 de mana por recarga, que também gasta 1 de durabilidade. Gira na mão ao sacar,
                  Y inspeciona e tem mira própria com as balas em arco. Usa a Árvore do Atirador.
+1.0.296          Armas de fogo (Revólver de Mana, Rifle do Vazio e Canhão de Dragão) balançam ao mirar: respiração leve e a
+                 arma fica um pouco para trás quando você vira a câmera. É só visual; o tiro continua exato.
