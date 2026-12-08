@@ -15,7 +15,8 @@ def read(name):
 # ---- resumos curtos (versoes.txt): "1.0.x[ – 1.0.y]   texto" com continuacao recuada ----
 entries = []
 for line in read('versoes.txt').splitlines():
-    m = re.match(r'^(1\.\d+\.\d+(?:\s*[–-]\s*1\.\d+\.\d+)?)\s*(.*)$', line)
+    # o sufixo -1.20.1 (versao do Minecraft) nao e fim de intervalo
+    m = re.match(r'^(1\.\d+\.\d+(?:\s*[–-]\s*(?!1\.20\.1\b)1\.\d+\.\d+)?)(?:-1\.20\.1)?\s*(.*)$', line)
     if m:
         entries.append([re.sub(r'\s*[–-]\s*', '–', m.group(1).strip()), m.group(2).strip()])
     elif entries and line.startswith(' ') and line.strip():

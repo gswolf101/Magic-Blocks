@@ -9,3 +9,4 @@ Thumbs.db
 # chaves de assinatura nunca entram no repositorio
 *private*.pem
 *.key
+*privada*

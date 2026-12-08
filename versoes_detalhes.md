@@ -95,3 +95,39 @@ Versão intermediária da atualização do Herfestus. Tudo o que começou aqui f
 - **Forja de Herfestus:** agora nasce na superfície, na altura média do terreno em volta. Antes a altura era limitada a 20 blocos acima do mar e, em terreno alto, a arena ficava enterrada num buraco dentro do morro. Ela também passou a ser gerada depois da floresta, então as árvores vermelhas não crescem mais por cima do piso. Só forjas geradas daqui para a frente mudam.
 - **Rubi:** +5% de dano por joia (antes era +2 de dano fixo). Continua incendiando o alvo.
 - **Lobisomem:** volta ao normal assim que a barra de mana chega a zero (antes só conferia na cobrança de 15 em 15 segundos). Também não dá para se transformar com a barra de mana vazia.
+
+## 1.0.287
+### Classes
+O kit inicial agora também escolhe a classe. Cada classe dá **+10% de dano** com as armas dela:
+
+| Classe | Armas |
+|---|---|
+| Atirador | arco e armas de fogo |
+| Guerreiro | espadas e escudos |
+| Bárbaro | machados e escudos |
+| Mago | blocos mágicos, varinhas e cajados |
+| Explorador | chicote |
+| Lanceiro | lança e escudos |
+| Ladino | adaga |
+| Lutador | manoplas |
+
+- **Escudo:** as classes com escudo (Guerreiro, Bárbaro e Lanceiro) recebem 10% menos dano segurando um escudo.
+- **Quem já tinha pego o kit** ganha um Orbe do Iniciante ao entrar. Ele abre a tela de kits só para escolher a classe, sem dar os itens de novo.
+- O kit Aleatório sorteia o kit e a classe junto.
+
+### Atirador: arco e armas de fogo na mesma árvore
+- A Árvore do Arco virou a **Árvore do Atirador** (Mestre Atirador). Ela vale para o arco, o Rifle do Vazio e o Canhão de Dragão.
+- **Com arma de fogo, as habilidades vão numa tecla própria** (Controles > Magic & Blocks), porque o botão esquerdo atira e o direito mira.
+  - **Disparo Preciso:** carrega sozinho enquanto você mira; o próximo tiro dá +50% de dano e segue o alvo da mira.
+  - **Tiro Triplo:** três tiros em leque.
+  - **Chuva de Flechas:** com arma de fogo, vira uma chuva de lasers.
+  - As habilidades têm recarga própria, separada da cadência da arma.
+- **Passivas com arma de fogo:** Mira Firme +10%, Mestre +10%, tiro na cabeça +30%, o laser do rifle atravessa e acerta mais um, Recuperar tem 33% de chance de devolver 1 de durabilidade e Pés Ligeiros dá velocidade mirando.
+- Acertos e abates com arma de fogo dão experiência na árvore.
+
+### Outros
+- **Assinatura:** nova chave Ed25519 (impressão digital `89f20d28ca41232a`). A chave das versões 1.0.266 a 1.0.286 se perdeu. Veja o MAGIC_BLOCKS_AUTHENTICITY.md.
+
+## 1.0.288
+- **Orbe do Recomeço:** vendido pelo Mercador Anão por 24 barras de ouro. Use para escolher outra classe (não dá os itens do kit). Só é gasto quando você confirma a escolha.
+- **Tecla das habilidades das armas de fogo:** agora é **V** (dá para trocar em Controles).

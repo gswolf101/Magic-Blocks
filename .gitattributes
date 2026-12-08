@@ -1,0 +1,3 @@
+# manifestos assinados: bytes exatos, sem conversao de fim de linha
+*.mbmanifest -text
+*.mbsig -text
