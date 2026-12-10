@@ -598,3 +598,23 @@ eram ajustes da mesma novidade.
                  Y inspeciona e tem mira própria com as balas em arco. Usa a Árvore do Atirador.
 1.0.296          Armas de fogo (Revólver de Mana, Rifle do Vazio e Canhão de Dragão) balançam ao mirar: respiração leve e a
                  arma fica um pouco para trás quando você vira a câmera. É só visual; o tiro continua exato.
+1.0.297          The Marksman Update. Escopeta Elemental: 2 cartuchos, imbuída com um Bloco Mágico no Nature Infuser; cada
+                 bloco atira um leque de miniaturas de si mesmo (a Água empurra sem dar dano, o Gelo empurra 3x mais, o Trovão
+                 ricocheteia; o Fogo solta 4 mini super bolas de fogo, a TNT 3 mini TNTs e o Sol 3 lasers). Arco de Caçador: o
+                 dobro do tamanho, deitado como uma besta, flecha 50% mais rápida e com o dobro do alcance. A Zarabatana Goblin
+                 pode ser usada: sopro rápido ou barra de fôlego (até 110% de um arco), +50% de dano e veneno. Cappyzilla:
+                 chefe kaiju de 50.000 de vida que pode acordar quando você mata capivaras. Runa da Gula (mítica, 0,5%): +0,1 de
+                 dano para sempre por monstro morto, com aura vermelha no item. A Garra do Alfa (do Lobisomem Alfa) faz a Espada
+                 do Alfa. Espelho da Alma: 8 fragmentos e um Bloco de Slime no Altar de Rituais, consertado com uma Pedra de
+                 Mana. O Colar de Primata Quebrado pode ser vestido. Revólver pintável com corante. Todos os machados correm
+                 com as duas mãos e as lanças ganharam texturas novas. As habilidades da Árvore do Atirador não travam mais o arco.
+1.0.298          The Marksman Update, parte 2. Cappy, o treinador de tiro, no estande do deserto: 4 provações (alvos, duelo,
+                 alvos em movimento e a luta de chefe contra o Juiz Dracônico), com Revólver de Treino, Chapéu de Atirador e a
+                 escolha entre o Manto do Atirador e o Posicionamento Estratégico; ele também vende o Revólver de Treino por 5
+                 moedas de prata. Armas novas: Pistola Improvisada, Pistola Instável (cada tiro com um elemento, habilidade
+                 Sobrecarga), Estilingue de Cobre, Pistola do Juramento, Rifle de Caça, Sentença Dracônica (habilidade Dragão)
+                 e Mão do Atirador Morto. Bloco Mágico do Capitalismo: trocas por 1 item, reposição dos aldeões, derruba
+                 árvores e o Sol do Capitalismo no Cajado Ancestral. Rebalanceamento do dano de todas as armas e arcos; Força,
+                 Fraqueza e a Runa da Gula valem para as balas; o dano aparece na primeira linha da descrição. Recarga em
+                 terceira pessoa, novo modelo do Rifle do Vazio, Pistola do Juramento tingível e o boneco de treino mostra o
+                 dano real e o DPS acima da hotbar.

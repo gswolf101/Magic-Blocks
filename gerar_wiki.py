@@ -1420,6 +1420,46 @@ ARMAS.extend([
     ('magicblocks:mithril_pickaxe', 'As <b>Ferramentas de Mithril</b> (nível de netherita, com uma Barra de Ferro no lugar do graveto) quebram os recursos da Forja (Pedra da Forja, tijolos, Pedra Refinada, minérios e Madeira Densa) na velocidade em que o ferro quebra a pedra do mundo normal.',
      [crafting('mithril_sword'), crafting('mithril_pickaxe'), crafting('mithril_axe'), crafting('mithril_shovel'), crafting('mithril_hoe')]),
 ])
+# ---- entradas 1.0.287 a 1.0.297 (The Marksman Update) ----
+ARMAS.extend([
+    ('magicblocks:mana_revolver', 'O <b>Revólver de Mana</b> é uma arma de fogo com tambor de <b>6 balas</b>. O <b>esquerdo</b> atira (um tiro a cada 0,4 s) e segurar o <b>direito</b> mira com zoom. A bala é um projétil de mana muito rápido, <b>100% preciso</b>, que vai até onde você enxerga e deixa um rastro de mana: <b>7 de dano</b> (9 mirando). Recarregue no <b>R</b> ou atire com o tambor vazio: cada recarga custa <b>1 de mana</b> e 1 de durabilidade (a rolagem no R continua funcionando). Gira na mão ao sacar (também em terceira pessoa), <b>Y</b> inspeciona e a mira própria mostra as balas num arco. Mirando, a arma balança de leve com a respiração. As partes rosas podem ser <b>pintadas</b> juntando o revólver com um corante na bancada. Conta para a <b>Árvore do Atirador</b>.',
+     [crafting('mana_revolver')]),
+    ('magicblocks:elemental_shotgun', 'A <b>Escopeta Elemental</b> tem <b>2 cartuchos</b>. Imbua qualquer <b>Bloco Mágico</b> nela pela infusão do <a href="infusor.html">Nature Infuser</a>: o bloco decide o que ela atira. O <b>esquerdo</b> atira, segurar o <b>direito</b> mira (o leque fecha) e o <b>R</b> recarrega cartucho por cartucho; começar a recarga dos 2 custa <b>1 de mana</b>. Cada tiro empurra o alvo uma vez só, não uma vez por bolinha.',
+     [table([('Quase todos os blocos', 'Leque de <b>miniaturas girando</b> do próprio bloco, cada uma com o efeito do elemento'),
+              ('Água', '<b>Não dá dano</b>: empurra forte e apaga o fogo'),
+              ('Gelo', 'Dano normal, congela e empurra <b>3x mais</b>'),
+              ('Trovão', 'As bolinhas <b>ricocheteiam nas paredes</b> e soltam raios em cadeia'),
+              ('Fogo', '<b>4 mini super bolas de fogo</b>, com menos dano e explosão menor'),
+              ('TNT', '<b>3 mini TNTs</b>'),
+              ('Sol', '<b>3 lasers solares</b> que atravessam os alvos'),
+              ('Folha, Dourado, Baú e Slime', 'Não entram na escopeta')], head=('Bloco', 'Tiro')), crafting('elemental_shotgun')]),
+    ('magicblocks:hunter_bow', 'O <b>Arco de Caçador</b> tem o dobro do tamanho de um arco e fica deitado na horizontal na sua frente, como uma besta. Demora <b>2 s</b> para puxar inteiro, mas a flecha voa <b>50% mais rápido</b> e vai cerca do <b>dobro da distância</b>. Usa flechas de verdade (normais, espectrais e com efeito), mostra as mãos em primeira pessoa e tem mira própria com um contador de flechas. As habilidades da <b>Árvore do Atirador</b> (Marca do Caçador, Chuva de Flechas, Tiro Triplo e Tiro Preciso) agora só põem a <b>habilidade</b> em recarga: dá para continuar atirando com o arco.',
+     [crafting('hunter_bow')]),
+    ('magicblocks:goblin_blowpipe', 'A <b>Zarabatana Goblin</b> agora pode ser usada: tubo de bambu em 3D, segurado na boca com as duas mãos. <b>Toque</b> no direito para um sopro rápido (80% da força de um arco). <b>Segure</b> para mirar e encher a <b>barra de fôlego</b>: quanto mais cheia, mais longe e mais forte o dardo (até <b>110%</b> de um arco); mirando, a cruz da mira some. Segurou demais, a barra esvazia rápido e você fica com <b>Náusea por 3 s</b>. Usa flechas como munição; os dardos dão <b>50% mais dano</b> que um arco e <b>envenenam</b> o alvo.',
+     [note('O goblin arqueiro vende no nível 2 (veja a <a href="criaturas.html#wooden-coin">Moeda de Madeira</a>). Os goblins arqueiros também atiram com ela.')]),
+])
+RECURSOS.extend([
+    ('magicblocks:alpha_claw', 'A <b>Garra do Alfa</b>, escura e afiada como obsidiana. Duas garras e um osso fazem a <a href="armas-e-armaduras.html#alpha-sword">Espada do Alfa</a> (que antes usava as Presas do Alfa).',
+     [note('50% de chance ao matar o <b>Lobisomem Alfa</b> (+10% por nível de Pilhagem).')]),
+    ('magicblocks:class_reset_orb', 'O <b>kit inicial</b> escolhe a sua <b>classe</b>, que dá <b>+10% de dano</b> com as armas dela: <b>Atirador</b> (arco e armas de fogo), <b>Guerreiro</b> (espada e escudo), <b>Bárbaro</b> (machado e escudo), <b>Mago</b> (Blocos Mágicos, varinhas e cajados), <b>Explorador</b> (chicote), <b>Lanceiro</b> (lança e escudo), <b>Ladino</b> (adaga) e <b>Lutador</b> (manoplas). As classes com escudo recebem <b>10% menos dano</b> segurando um escudo. Quem já tinha o kit ganhou um <b>Orbe do Iniciante</b> para escolher a classe. O <b>Orbe do Recomeço</b> deixa trocar de classe (sem receber os itens do kit de novo). A Árvore do Arco virou a <b>Árvore do Atirador</b>, que vale também para o Revólver de Mana, o Rifle do Vazio e o Canhão de Dragão; as habilidades das armas de fogo ficam na tecla <b>V</b>.',
+     [note('O Orbe do Recomeço é vendido pelo <b>Mercador Anão</b> por <b>24 barras de ouro</b>.')]),
+])
+CRIATURAS.extend([
+    ('magicblocks:capybara_spawn_egg', 'As <b>Capivaras</b> são bichinhos pacíficos que piscam, mexem as orelhas, mastigam e deitam para descansar. Matar uma tem <b>5% de chance</b> de acordar o <b>Cappyzilla</b> (+1% a cada capivara morta sem ele aparecer). Ele sai do chão com tremor e cegueira: uma capivara kaiju com <b>50.000 de vida</b>, e <b>todo golpe é avisado antes</b>: Pisão, Golpe de Cauda, Sopro Ardente, Chuva de Espinhos e Rugido. Com <b>50%</b> de vida entra em <b>fúria</b>: dá investidas, solta um raio para o céu e os cristais das costas acendem um a um. Com <b>20%</b> chama <b>capivaras-espírito</b> que o curam: derrube-as primeiro. As capivaras-espírito fogem dos jogadores.',
+     [note('Solta 1 Estrela do Nether, 16 a 24 diamantes, 24 a 40 esmeraldas, 4 sucatas de netherita (+1 por nível de Pilhagem), 2 maçãs douradas encantadas, 8 maçãs douradas e o troféu do Cappyzilla. Tem duas conquistas: matar uma capivara e acordar o Cappyzilla.')]),
+    ('magicblocks:broken_primate_necklace', 'O <b>Colar de Primata Quebrado</b> agora pode ser vestido, como o Amuleto do Alfa quebrado: ainda vira gorila (agachado, segure), mas <b>sem as vantagens da árvore</b> e gastando o <b>dobro de mana</b>. O <a href="#primate-necklace">Colar de Primata</a> inteiro agora também pode ser <b>preso num peitoral</b> na bancada; ponha o peitoral sozinho na bancada para soltar.',
+     []),
+])
+for _lst in (ARMAS, RECURSOS, BLOCOS, CRIATURAS):   # textos que mudaram na 1.0.297
+    for _i, _e in enumerate(_lst):
+        if _e[0] == 'magicblocks:alpha_sword':
+            _lst[_i] = (_e[0], _e[1].replace('2 Presas do Alfa', '2 <a href="recursos.html#alpha-claw">Garras do Alfa</a>'), _e[2])
+        elif _e[0] == 'magicblocks:soul_mirror':
+            _lst[_i] = (_e[0], _e[1].replace('Primeiro peça o <b>Espelho da Alma Inativo</b> ao <b>ferreiro goblin</b> (na forja dele, depois de ganhar a confiança do Rei Goblin): 8 <b>Fragmentos de Espelho das Almas</b> + 1 <b>slime</b>. Depois desperte-o no <b>Altar de Rituais</b> (o inativo no altar + <b>Orbe de Mana</b>, <b>Estrela do Nether</b>, <b>Essência de Mana</b> e um <b>Bloco Verdadeiro</b>).', 'Junte os <b>8 Fragmentos de Espelho das Almas</b> no <a href="rituais.html">Altar de Rituais</a>: um <b>Bloco de Slime</b> no altar e os fragmentos nos 8 pedestais (10.000 de energia). Sai o <b>Espelho da Alma (Rachado)</b>; junte-o com uma <b>Pedra de Mana</b> na bancada para consertar.'), list(_e[2]) + [crafting('soul_mirror_repair')])
+        elif _e[0] == 'magicblocks:divine_forge':
+            _lst[_i] = (_e[0], _e[1] + ' ' + 'A mais rara é a <b>Runa da Gula</b> (mítica, <b>0,5%</b> de chance a cada sorteio): vai em qualquer arma ou equipamento e cada monstro morto com ela soma <b>+0,1 de dano para sempre</b> (o bônus aparece na descrição do item). No lugar do símbolo, o item ganha uma <b>aura vermelha</b>. Trocar uma Gula pede confirmação num botão vermelho à esquerda do Trocar.', _e[2])
+        elif _e[0] == 'magicblocks:ork_bone_sword':
+            _lst[_i] = (_e[0], _e[1], [x.replace('<tr><td>Espelho da Alma Inativo</td><td>8 Fragmentos de Espelho + 1 slime</td><td><b>Só sai daqui</b> (não tem mais receita na bancada)</td></tr>', '') for x in _e[2]])
 PAGES = [
     ('recursos', 'Recursos', 'Materiais, essências e itens úteis.', RECURSOS),
     ('blocos', 'Blocos', 'Blocos que você coloca no mundo.', BLOCOS),
@@ -1448,6 +1488,8 @@ DISPLAY = {
     'magicblocks:mage_robe': 'Armadura de Mago',
     'minecraft:spawner': 'Masmorra Elemental',
     'magicblocks:elemental_chestplate': 'Armadura Elemental',
+    'magicblocks:capybara_spawn_egg': 'Capivaras e o Cappyzilla',
+    'magicblocks:class_reset_orb': 'Classes e Orbe do Recomeço',
 }
 
 
