@@ -248,3 +248,5 @@ a.drop:hover { border-color: var(--gold); }
 .fab-bar.on { display: flex; }
 .fab-bar input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; padding: 9px 10px; }
 .fab-count { font-size: 13px; color: var(--soft); white-space: nowrap; }
+.sec.first { margin-top: 8px; }
+.side-sep.first { margin-top: 2px; padding-top: 0; border-top: 0; }

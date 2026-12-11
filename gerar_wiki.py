@@ -1842,6 +1842,7 @@ def entry_title(item_id, intro, repeated):
 
 
 def category_page(slug, title, subtitle, entries):
+    top_side, top_cards = sets_cards() if slug == 'armas-e-armaduras' else ('', '')
     keys = entry_keys(entries)
     titles = [entry_title(i, intro, k != anchor(i)) for k, (i, intro, _) in zip(keys, entries)]
     side = ''.join('<a href="#%s"><img src="%s" alt="">%s</a>' % (k, icon(i), html.escape(t))
@@ -1859,6 +1860,11 @@ def category_page(slug, title, subtitle, entries):
     body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
             '<div class="side-list">%s</div></aside><main><h1>%s</h1><p class="sub">%s</p>%s%s</main></div>') % (
         side, title, subtitle, extra_top, cards)
+    if top_cards:
+        body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+                '<div class="side-list"><div class="side-sep first">Sets de armadura</div>%s<div class="side-sep">Armas e equipamentos</div>%s</div></aside>'
+                '<main><h1>%s</h1><p class="sub">%s</p><h2 class="sec first">Sets de armadura</h2>%s'
+                '<h2 class="sec">Armas e equipamentos em detalhe</h2>%s</main></div>') % (top_side, side, title, subtitle, top_cards, cards)
     return page(title, body, slug)
 
 
@@ -2387,6 +2393,14 @@ def set_sprite(slug, tex, model, tint):
 
 
 def sets_page():
+    side, cards = sets_cards()
+    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+            '<div class="side-list">%s</div></aside><main><h1>Sets</h1><p class="sub">Cada conjunto de armadura com as peças, a defesa, '
+            'o modelo no suporte (arraste para girar) e as armas e itens do mesmo material, do mais fraco ao mais forte.</p>%s</main></div>') % (side, cards)
+    return page('Sets', body, 'sets')
+
+
+def sets_cards():
     idx = _entry_index()
     widx = _where_index()
     side, cards = '', ''
@@ -2421,10 +2435,7 @@ def sets_page():
                   '<ul class="set-pieces">%s</ul>%s%s</div><div class="set-stand">%s</div></div>%s</section>') % (
             slug, html.escape(nome.lower()), html.escape(nome), rows, stats, text, stand,
             '<div class="set-items">%s</div>' % item_cards if item_cards else '')
-    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
-            '<div class="side-list">%s</div></aside><main><h1>Sets</h1><p class="sub">Cada conjunto de armadura com as peças, a defesa, '
-            'o modelo no suporte (arraste para girar) e as armas e itens do mesmo material, do mais fraco ao mais forte.</p>%s</main></div>') % (side, cards)
-    return page('Sets', body, 'sets')
+    return side, cards
 
 
 # ===================================================================== criaturas (cartões com modelo 3D)
