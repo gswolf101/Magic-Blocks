@@ -88,8 +88,10 @@
   function visible() {
     return Array.prototype.filter.call(document.querySelectorAll('.entry'), function (e) { return e.style.display !== 'none'; });
   }
-  function open() { bar.classList.add('on'); btn.classList.add('on'); inp.value = main.value; inp.focus(); inp.select(); }
-  function close() { bar.classList.remove('on'); btn.classList.remove('on'); }
+  function open() { document.body.classList.add('fab-open'); bar.classList.add('on'); btn.classList.add('on'); inp.value = main.value; inp.focus(); inp.select(); }
+  function close() { document.body.classList.remove('fab-open'); bar.classList.remove('on'); btn.classList.remove('on'); }
+  var sideList = document.querySelector('.side-list');
+  if (sideList) sideList.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
   btn.addEventListener('click', function () { bar.classList.contains('on') ? close() : open(); });
   inp.addEventListener('input', function () {
     main.value = inp.value;

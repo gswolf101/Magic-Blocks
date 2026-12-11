@@ -292,3 +292,9 @@ pre, code { overflow-x: auto; max-width: 100%; word-break: break-word; }
   .fab-search { top: auto; bottom: 18px; left: 14px; }
   .fab-bar { top: auto; bottom: 18px; left: 68px; right: 14px; }
 }
+@media (max-width: 860px) {            /* categorias: só aparecem quando a lupa é aberta */
+  .side { display: none; }
+  body.fab-open .side { display: block; position: fixed; left: 10px; right: 10px; bottom: 76px; max-height: 55vh; overflow-y: auto; z-index: 39;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+  body.fab-open .side-list { max-height: none; }
+}
