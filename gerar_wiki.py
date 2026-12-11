@@ -7,19 +7,46 @@ import html
 import io
 import json
 import os
+import re
 import zipfile
 
 from PIL import Image
 
+from icones_modelos import Models, render as render_model
+import armadura_stand
+
 SITE = os.path.dirname(os.path.abspath(__file__))
-MOD = os.path.join(os.path.dirname(SITE), 'src', 'main', 'resources')
+
+
+def _first(paths):
+    for p in paths:
+        if p and os.path.exists(p):
+            return p
+    return paths[-1]
+
+
+# Recursos do mod: o site pode ficar dentro do repositório do mod (pasta site/) ou ao lado dele
+# (Projeto M&B/Magic&Blocks site + Projeto M&B/Magic&Blocks descompilado). MB_MOD força outro caminho.
+_PARENT = os.path.dirname(SITE)
+MOD = _first([os.environ.get('MB_MOD'),
+              os.path.join(_PARENT, 'src', 'main', 'resources'),
+              os.path.join(_PARENT, 'Magic&Blocks descompilado', 'src', 'main', 'resources')])
 MOD_TEX = os.path.join(MOD, 'assets', 'magicblocks', 'textures')
 RECIPES = os.path.join(MOD, 'data', 'magicblocks', 'recipes')
-JAR = os.path.join(os.path.expanduser('~'), '.gradle', 'caches', 'forge_gradle', 'minecraft_repo', 'versions', '1.21.1', 'client-extra.jar')
+# Texturas vanilla (só para os ícones que não vieram do jogo): o jar do ForgeGradle, o do launcher ou MB_MC_JAR.
+_HOME = os.path.expanduser('~')
+_FG = os.path.join(_HOME, '.gradle', 'caches', 'forge_gradle', 'minecraft_repo', 'versions')
+JAR = _first([os.environ.get('MB_MC_JAR'),
+              os.path.join(_FG, '1.20.1', 'client-extra.jar'),
+              os.path.join(os.environ.get('APPDATA', ''), '.minecraft', 'versions', '1.20.1', '1.20.1.jar'),
+              os.path.join(_HOME, '.minecraft', 'versions', '1.20.1', '1.20.1.jar'),
+              os.path.join(_FG, '1.21.1', 'client-extra.jar')])
 ICONS = os.path.join(SITE, 'img', 'icons')
 GAME_ICONS = os.path.join(SITE, 'img', 'game_icons')
 os.makedirs(ICONS, exist_ok=True)
-jar = zipfile.ZipFile(JAR)
+jar = zipfile.ZipFile(JAR) if os.path.exists(JAR) else None
+if jar is None:
+    print('AVISO: jar do Minecraft 1.20.1 não encontrado (defina MB_MC_JAR); ícones vanilla que não estão em img/game_icons vão falhar.')
 LANG = json.load(open(os.path.join(MOD, 'assets', 'magicblocks', 'lang', 'pt_br.json'), encoding='utf-8'))
 
 # ===================================================================== icones
@@ -30,7 +57,10 @@ def vtex(path):
 
 
 def mtex(path):
-    return Image.open(os.path.join(MOD_TEX, path + '.png')).convert('RGBA').crop((0, 0, 16, 16))
+    im = Image.open(os.path.join(MOD_TEX, path + '.png')).convert('RGBA')
+    if im.width == im.height and im.width > 16:      # textura em alta resolução: reduz em vez de cortar o canto
+        return im.resize((16, 16), Image.NEAREST if im.width % 16 == 0 else Image.LANCZOS)
+    return im.crop((0, 0, 16, 16))
 
 
 def tint(img, rgb):
@@ -266,13 +296,42 @@ for _n in ['manilium_sword', 'manilium_helmet', 'manilium_chestplate', 'manilium
 
 
 
+MODELS = Models(os.path.join(MOD, 'assets'), jar)
+
+
+def layer0(p):
+    """Textura plana do item (a layer0 do modelo, que às vezes aponta para block/)."""
+    m = MODELS.model('magicblocks:item/' + p) or {}
+    tex = (m.get('textures') or {}).get('layer0', '')
+    if tex.startswith('magicblocks:'):
+        return tex.split(':', 1)[1]
+    return 'item/' + p
+
+
+def model_icon(p):
+    """Ícone desenhado do modelo 3D do item (armas com elementos, blocos), ou None se o item for plano."""
+    ref = 'magicblocks:item/' + p
+    m = MODELS.model(ref)
+    if m is None:
+        return None
+    par = m.get('parent', '') or ''
+    if par.endswith('builtin/entity'):
+        parts = [r for r in ('magicblocks:item/%s_body' % p, 'magicblocks:item/%s_cylinder' % p, 'magicblocks:item/%s_base' % p)
+                 if MODELS.model(r)]
+        return render_model(MODELS, ref, parts=parts) if parts else None
+    if par.startswith('magicblocks:block/'):
+        return render_model(MODELS, par)
+    if m.get('elements'):
+        return render_model(MODELS, ref)
+    return None
+
+
 def icon(item_id):
     """Caminho (relativo ao site) do icone do item; gera o arquivo na primeira vez."""
     if item_id.endswith('_shulker_box'):
         item_id = 'minecraft:shulker_box'
     if item_id.startswith('#magicblocks:'):   # tag do mod: icone do primeiro item da tag
-        tag_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'data', 'magicblocks', 'tags',
-                                'items', item_id.split(':', 1)[1] + '.json')
+        tag_file = os.path.join(MOD, 'data', 'magicblocks', 'tags', 'items', item_id.split(':', 1)[1] + '.json')
         if os.path.exists(tag_file):
             return icon(json.load(open(tag_file, encoding='utf-8'))['values'][0])
     name = item_id.replace('#', 'tag_').replace(':', '_')
@@ -287,7 +346,9 @@ def icon(item_id):
             img = ICON_BUILDERS[item_id]()
         else:
             ns, p = item_id.split(':')
-            img = flat(mtex('item/' + p) if ns == 'magicblocks' else vtex('item/' + p))
+            img = model_icon(p) if ns == 'magicblocks' else None
+            if img is None:
+                img = flat(mtex(layer0(p)) if ns == 'magicblocks' else vtex('item/' + p))
         img.save(path)
     return 'img/icons/%s.png' % name
 
@@ -1460,6 +1521,230 @@ for _lst in (ARMAS, RECURSOS, BLOCOS, CRIATURAS):   # textos que mudaram na 1.0.
             _lst[_i] = (_e[0], _e[1] + ' ' + 'A mais rara é a <b>Runa da Gula</b> (mítica, <b>0,5%</b> de chance a cada sorteio): vai em qualquer arma ou equipamento e cada monstro morto com ela soma <b>+0,1 de dano para sempre</b> (o bônus aparece na descrição do item). No lugar do símbolo, o item ganha uma <b>aura vermelha</b>. Trocar uma Gula pede confirmação num botão vermelho à esquerda do Trocar.', _e[2])
         elif _e[0] == 'magicblocks:ork_bone_sword':
             _lst[_i] = (_e[0], _e[1], [x.replace('<tr><td>Espelho da Alma Inativo</td><td>8 Fragmentos de Espelho + 1 slime</td><td><b>Só sai daqui</b> (não tem mais receita na bancada)</td></tr>', '') for x in _e[2]])
+# ---- entradas 1.0.253 a 1.0.315: Wyvern domada, Rei das Wyverns, escudos, Atirador parte 2, Blazesteel e braceletes, Jardim das Almas ----
+def shield_icon(mat):
+    t = Image.open(os.path.join(MOD_TEX, 'entity/shield/%s.png' % mat)).convert('RGBA').crop((1, 1, 13, 23))
+    out = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    out.paste(t.resize((15, 28), Image.NEAREST), (9, 2))
+    return out
+
+
+ICON_BUILDERS.update({'magicblocks:%s_shield' % _m: (lambda _m=_m: shield_icon(_m)) for _m in
+                      ('stone', 'iron', 'golden', 'diamond', 'netherite', 'mage', 'elemental', 'abyssal', 'manilium',
+                       'leviathan', 'celestial', 'wyvern', 'mithril')})
+ICON_BUILDERS.update({
+    'magicblocks:cappy_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x8C, 0x5A, 0x2E)), vtex('item/spawn_egg_overlay'), (0x3F, 0x7A, 0x4A))),
+    'magicblocks:penitent_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x2E, 0x3A, 0x4A)), vtex('item/spawn_egg_overlay'), (0x7F, 0xE3, 0xF0))),
+    'magicblocks:jailer_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x1B, 0x1F, 0x26)), vtex('item/spawn_egg_overlay'), (0x5A, 0xA9, 0xC8))),
+    'magicblocks:wyvern_king_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x0C, 0x06, 0x14)), vtex('item/spawn_egg_overlay'), (0xA0, 0x51, 0xFF))),
+    'magicblocks:dragon_cannon': lambda: flat(mtex('item/dragon_cannon_icon')),
+    'magicblocks:capitalism_block': lambda: iso(vtex('block/emerald_block'), vtex('block/emerald_block')),
+})
+VANILLA_PT.update({
+    'minecraft:snowball': 'Bola de Neve', 'minecraft:packed_ice': 'Gelo Compactado', 'minecraft:rotten_flesh': 'Carne Podre',
+    'minecraft:nether_star': 'Estrela do Nether', 'minecraft:netherite_scrap': 'Sucata de Netherita', 'minecraft:enchanted_golden_apple': 'Maçã Dourada Encantada',
+    'minecraft:golden_apple': 'Maçã Dourada', 'minecraft:blaze_powder': 'Pó de Blaze', 'minecraft:copper_ingot': 'Barra de Cobre',
+    'minecraft:glowstone_dust': 'Pó de Pedra Luminosa', 'minecraft:prismarine_crystals': 'Cristais de Prismarinho', 'minecraft:leather': 'Couro',
+    'minecraft:soul_sand': 'Areia das Almas', 'minecraft:bone': 'Osso', 'minecraft:chain': 'Corrente', 'minecraft:moss_block': 'Bloco de Musgo',
+    'minecraft:flowering_azalea': 'Azaleia Florida', 'minecraft:mossy_cobblestone': 'Pedregulho Musgoso', 'minecraft:iron_ingot': 'Barra de Ferro',
+    'minecraft:bread': 'Pão', 'minecraft:gold_nugget': 'Pepita de Ouro', 'minecraft:cooked_porkchop': 'Costeleta de Porco Cozida',
+    'minecraft:magma_cream': 'Creme de Magma', 'minecraft:netherite_ingot': 'Barra de Netherita', 'minecraft:heart_of_the_sea': 'Coração do Mar',
+    'minecraft:nautilus_shell': 'Concha de Náutilo', 'minecraft:glowstone_dust': 'Pó de Pedra Luminosa', 'minecraft:emerald': 'Esmeralda',
+    'minecraft:diamond': 'Diamante',
+    'minecraft:fire_charge': 'Carga de Fogo', 'minecraft:phantom_membrane': 'Membrana de Phantom', 'minecraft:lapis_lazuli': 'Lápis-lazúli',
+    'minecraft:golden_carrot': 'Cenoura Dourada', 'minecraft:iron_nugget': 'Pepita de Ferro', 'minecraft:bamboo': 'Bambu',
+    'minecraft:flint_and_steel': 'Isqueiro', 'minecraft:stone_button': 'Botão de Pedra', 'minecraft:crossbow': 'Besta',
+    'minecraft:hay_block': 'Fardo de Feno', 'minecraft:glass': 'Vidro', 'minecraft:gold_ingot': 'Barra de Ouro',
+    'minecraft:shears': 'Tesoura', 'minecraft:saddle': 'Sela', 'minecraft:emerald_block': 'Bloco de Esmeralda',
+})
+CRIATURAS.extend([
+    ('magicblocks:wyvern_saddle', 'A <b>Wyvern do Eclipse</b> pode ser <b>domada</b>: enfraqueça uma selvagem (até <b>30% da vida</b>) e dê <b>carne crua</b>. '
+     'Domada, <b>Shift + mão vazia</b> troca entre deitada, seguindo e livre; clique com a <b>Sela</b> e a <b>Armadura</b> para vestir (a tesoura tira) e com a mão vazia para montar. '
+     'Montado: <b>W/A/S/D</b> anda, <b>Espaço</b> sobe e decola, <b>Shift</b> desce, <b>Ctrl</b> acelera (barra de aceleração no HUD), <b>C</b> desmonta e '
+     '<b>segurar R</b> solta o sopro na direção do olhar. Indo para a frente ela sobe ou desce conforme você olha; com sela ela paira parada. '
+     'A tecla de inventário montado abre o inventário dela (sela, armadura, relíquia e atributos). Cada Wyvern tem velocidade e aceleração próprias, '
+     'regenera sozinha e assusta zumbis, aranhas, creepers, esqueletos e slimes. Ela defende o dono, mas se o dono bater demais (75% da vida) ela volta a ser selvagem.',
+     [crafting('wyvern_saddle'),
+      note('O <b>Amuleto de Vínculo</b> guarda a sua Wyvern (direito nela) e solta de novo (direito num bloco). Segurando o direito por 1,5 s ele '
+           '<b>teleporta a Wyvern até você</b>, até de outra dimensão (5 de mana).'),
+      crafting('wyvern_bond_amulet')]),
+    ('magicblocks:iron_wyvern_barding', 'As <b>Armaduras de Wyvern</b> cobrem costas, pescoço, cabeça e cauda da Wyvern domada. Cobre, Ferro, Ouro e Diamante '
+     'são feitas com lingotes em volta do bloco; a de <b>Netherita</b> sai do Diamante na Mesa de Ferraria. As especiais partem da de Netherita. '
+     '<b>Vidro</b> no Nature Infuser deixa a armadura invisível.',
+     [table([('Instável', '14 de armadura, 3 de resistência. Cada sopro sorteia um elemento: <b>Água</b>, <b>Fogo vermelho</b> (só acende criaturas), <b>Raio</b> (atordoa) ou <b>Gelo</b> (congela e deixa lento)', 'Netherita + 4 Cristais Instáveis'),
+             ('Manilium', '16 de armadura, 3,5 de resistência, placas com galáxia. Sem poder especial', 'Netherita + 4 Barras de Manilium'),
+             ('Vazio', '17 de armadura, 4 de resistência. Todos os ataques <b>20% mais fortes</b>; sopro, bola de fogo, laser e golpes carregam 1 s antes e saem maiores (sopro roxo do vazio)', 'Netherita + 4 Barras e 4 Cristais do Vazio'),
+             ('Metal Solar', '20 de armadura, 5 de resistência. O sopro vira <b>fogo</b> e todos os ataques queimam e dão dano extra de fogo', '<a href="rituais.html">Ritual</a>: a de Manilium no altar, 1 Bloco e 4 Barras de Metal Solar e 3 Blocos de Ferro')],
+            head=('Armadura', 'Efeito', 'Receita')),
+      crafting('iron_wyvern_barding'), crafting('unstable_wyvern_barding'), crafting('void_wyvern_barding')]),
+    ('magicblocks:draconic_nest', 'O <b>Ninho de Treino Dracônico</b>: com o <b>Amuleto de Vínculo</b> guardando uma Wyvern, clique no ninho para ver as habilidades dela e '
+     'trocar as <b>três equipadas</b>: uma de <b>Sopro</b>, uma de <b>Ataque Físico</b> e uma de <b>Mobilidade</b> (com teclas próprias para o golpe pesado e a mobilidade). '
+     'Para ensinar uma habilidade nova, use o <b>Pergaminho de Habilidade</b> na própria Wyvern domada: ela aprende para sempre e o pergaminho é gasto. '
+     'O <b>terceiro espaço</b> do inventário da Wyvern leva uma <b>relíquia</b>: a <b>Coroa do Rei das Wyverns</b> (ataques +20%, 20% menos dano recebido, '
+     'velocidade +20% e aceleração +15%) ou as <b>Bolsas de Transporte</b> (um baú duplo nas costas, aberto com <b>B</b> montado; não sai enquanto tiver itens).',
+     [crafting('draconic_nest'), crafting('wyvern_transport_bags')]),
+    ('magicblocks:wyvern_king_spawn_egg', 'O <b>Rei das Wyverns</b> dorme numa caverna de uma <b>ilha redonda isolada</b> das Planícies do Vazio (50 blocos de vazio em volta). '
+     'Ponha o <b>Coração do Eclipse</b> no pedestal na frente dele para acordá-lo. <b>Fase 1</b>, no chão: 1.500 de vida e no máximo 50 de dano por golpe; todo ataque '
+     'tem <b>aviso dourado</b>, e se você desviar do mergulho de cabeça ele fica <b>atordoado 8 s</b>. Ao chegar a 0 ele destrói a ilha ("Hora de iniciar o voo!") e cresce: '
+     '<b>fase 2</b> no ar, com 2.000 de vida, e <b>só ataques de Wyvern</b> tiram mais que 1. As Wyverns dos jogadores levam só 20% do dano dele. '
+     'Se ninguém ficar na arena por 20 s, ele volta a dormir e a ilha volta.',
+     [note('Solta 14 a 36 <b>Escamas Absolutas</b>, o <b>Coração do Rei</b>, o <b>Troféu de Wyvern</b> (uma mini Wyvern de asas de galáxia; vale como coração de chefe), '
+           'o <b>Núcleo de Wyvern</b> (peça do Canhão de Dragão), o <b>Pergaminho do Rugido Desarmador</b> e, com 50% de chance, a <b>Coroa do Rei das Wyverns</b>.')]),
+    ('magicblocks:cappy_spawn_egg', 'O <b>Cappy</b> é uma capivara pistoleira de chapéu de xerife e lenço verde que mora num <b>estande de tiro no deserto</b>. '
+     'Converse com ele para fazer as <b>quatro provações</b> do Atirador. Só valem <b>armas de atirador</b> (arcos, bestas e armas de fogo): bater nele com outra coisa não adianta.',
+     [table([('1. Alvos', 'Fique no quadrado do meio e derrube os alvos que aparecem', '3 níveis de XP e flechas'),
+             ('2. Duelo', 'Duelo contra o Cappy. Saia das <b>marcas vermelhas</b> que ele põe no chão antes do tiro', 'XP e o <b>Revólver de Treino</b>'),
+             ('3. Alvos em movimento', 'Primeiro entregue <b>10 cenouras douradas</b>; depois os alvos andam devagar (mire à frente)', 'XP e flechas'),
+             ('4. O Juiz Dracônico', 'Luta de chefe com <b>três fases</b>: cada tiro dele é marcado no chão e, quando ele para para recarregar, é a sua chance. '
+              'Com metade da vida ele solta o <b>dragão da Sentença</b>; no fim fica furioso. Na <b>Sentença</b>, saia do círculo ou se esconda', 'O <b>Chapéu de Atirador</b> e a escolha entre o <b>Manto do Atirador</b> e o <b>Posicionamento Estratégico</b>')],
+            head=('Provação', 'Como é', 'Prêmio')),
+      note('Cada vitória na última provação (revanches contam) tem <b>10%</b> de chance de soltar a <a href="armas-e-armaduras.html#draconic-sentence">Sentença Dracônica</a> '
+           'e <b>15%</b> o troféu do Cappy. <b>Shift + direito</b> nele compra um <b>Revólver de Treino</b> por 5 moedas de prata. '
+           'O nó mestre da <b>Árvore do Atirador</b> pede as quatro provações.')]),
+    ('magicblocks:penitent_spawn_egg', 'O <b>Jardim das Almas Penitentes</b> é um bioma do Nether: relva azulada, flores que brilham, árvores penitentes, cemitérios, '
+     'correntes penduradas, estátuas com placas e uma capela em ruínas com baú (o <b>Livro das Penitências</b> fica no atril). Aqui as almas que morreram devendo '
+     'se ajoelham e pagam a penitência. <b>Penitentes</b> (24 de vida) <b>só atacam quem está de armadura</b>: sem armadura dá para passar em paz. '
+     '<b>Carcereiros</b> (45 de vida) jogam a corrente de longe, puxam você para perto e te prendem por 2 s. Quebrar uma <b>Lápide</b> às vezes solta a alma presa: '
+     'um Penitente zangado ou uma Essência Penitente.',
+     [note('Penitentes soltam <b>Essência Penitente</b> e areia das almas; Carcereiros soltam <b>Corrente Espiritual</b>, ossos e, às vezes, correntes. '
+           'A <a href="armas-e-armaduras.html#thorn-crown">Coroa de Espinhos da Morte</a> faz as criaturas do Jardim nunca atacarem você.')]),
+    ('magicblocks:soul_altar', 'A <b>Morte</b> é a dona do Jardim das Almas Penitentes. O <b>Altar das Almas</b> fica no centro da <b>Prisão das Almas</b>, uma construção rara '
+     'de pedra-negra no Jardim: clique nele com <b>4 Essências Penitentes</b> para chamá-la (520 de vida). Ela luta com a <b>foice</b> (Ceifada em meia-lua e Colheita, '
+     'um avanço em linha que aplica Wither) ou com a <b>corrente</b> (Laço, que puxa e prende, e Giro em volta), trocando de arma a cada 2 ou 3 ataques. '
+     'Com <b>50%</b> da vida ela <b>arranca a alma</b> dos jogadores: cada um faz o <b>Teste da Alma</b>, segurando <b>A e D</b> para manter a alma no centro da balança. '
+     'Se alguém passar, a Morte fica <b>exposta</b> (de joelhos, leva 50% a mais); quem falha perde metade da vida. Com <b>20%</b> entra em fúria: fica mais rápida e '
+     'correntes caem do teto em cima dos jogadores.',
+     [note('Solta 3 a 5 Correntes Espirituais, 2 a 4 Essências Penitentes, a <a href="armas-e-armaduras.html#death-scythe">Foice da Morte</a> e, com 20% de chance, '
+           'a <a href="armas-e-armaduras.html#thorn-crown">Coroa de Espinhos da Morte</a>.')]),
+])
+
+RECURSOS.extend([
+    ('magicblocks:blaze_essence', 'A <b>Essência de Blaze</b> é o fogo vivo de um Blaze: drop raro (5%, +2% por nível de Pilhagem). No '
+     '<a href="infusor.html#blazesteel">Nature Infuser</a>, uma barra de ferro com a essência vira uma <b>Barra de Blazesteel</b>.', []),
+    ('magicblocks:blazesteel_ingot', 'A <b>Barra de Blazesteel</b> (barra de ferro + Essência de Blaze no Infusor) faz a '
+     '<a href="armas-e-armaduras.html#blazesteel-chestplate">Armadura de Blazesteel</a> e o <a href="armas-e-armaduras.html#blazesteel-ring">Anel de Blazesteel</a>.', []),
+    ('magicblocks:penitent_essence', 'A <b>Essência Penitente</b> é o resto de uma alma que pagou a penitência. Cai dos Penitentes do Jardim das Almas Penitentes; '
+     '4 delas no Altar das Almas chamam <a href="criaturas.html#soul-altar">a Morte</a>.', []),
+    ('magicblocks:spirit_chain', 'A <b>Corrente Espiritual</b>, que um dia prendeu almas, cai dos Carcereiros do Jardim das Almas Penitentes (e de 3 a 5 por vitória contra a Morte).', []),
+    ('magicblocks:absolute_scale', 'Os despojos do <a href="criaturas.html#wyvern-king-spawn-egg">Rei das Wyverns</a>: <b>Escamas Absolutas</b> (14 a 36 por vitória), '
+     'o <b>Coração do Rei</b> (sempre 1) e o <b>Núcleo de Wyvern</b>, a peça do <a href="armas-e-armaduras.html#dragon-cannon">Canhão de Dragão</a>.', []),
+])
+
+BLOCOS.extend([
+    ('magicblocks:penitent_planks', 'A <b>madeira das árvores penitentes</b> do Jardim das Almas Penitentes: Tronco, Tábuas, Escada, Laje, Cerca e Portão Penitentes. '
+     'A <b>Relva Penitente</b> cobre o chão do Jardim, a <b>Flor Penitente</b> (azul, brilha no escuro) vira corante ciano e as <b>Lápides</b> dos cemitérios às vezes soltam uma alma presa.',
+     [crafting('penitent_planks'), crafting('penitent_stairs'), crafting('penitent_fence'), crafting('cyan_dye_from_penitent_flower')]),
+])
+
+MAGICOS.extend([
+    ('magicblocks:capitalism_block', 'O <b>Bloco Mágico do Capitalismo</b> é vendido às vezes (10%) pelo <b>Clérigo mestre</b> por <b>128 esmeraldas</b>.',
+     [table([('Na mão ao negociar', 'Toda troca custa só <b>1 item</b>', '10 por troca'),
+             ('Shift + direito num aldeão', 'Repõe todas as trocas dele', '3'),
+             ('Bater numa árvore', 'Derruba a árvore inteira', '1'),
+             ('Na Escopeta Elemental', 'Os chumbos derrubam árvores e colhem e replantam plantações maduras', '-'),
+             ('No Cajado Ancestral (segurar o direito)', '<b>Sol do Capitalismo</b>: um sol de esmeralda sobe ao céu por 10 s e os aldeões em volta jogam itens das trocas para você. Conquista "Lokolow, essa é pra você"', '12')])]),
+])
+
+ARMAS.extend([
+    ('minecraft:bow', 'Na 1.0.298 o dano de todas as armas do Atirador foi rebalanceado, e cada arma mostra o dano na <b>primeira linha da descrição</b>. '
+     '<b>Força</b>, <b>Fraqueza</b> e a <b>Runa da Gula</b> valem para as balas (na escopeta, cada chumbo leva uma parte). As armas de fogo ganharam animação de recarga em terceira pessoa.',
+     [table([('Revólver de Mana', '15 (18 mirando)'), ('Pistola do Juramento', '20 (24 mirando), x1,5 no alvo jurado'),
+             ('Pistola Improvisada', '5 (6 mirando)'), ('Pistola Instável', '12 (14 mirando)'), ('Revólver de Treino', '2'),
+             ('Escopeta Elemental', '35 de perto'), ('Rifle de Caça', '15 (tiro na cabeça x1,5)'), ('Sentença Dracônica', '50; o dragão 20'),
+             ('Rifle do Vazio', '9 (12 mirando)'), ('Canhão de Dragão', '35 direto, 45 mirando, 15 em área'),
+             ('Arco comum', '6 a 10'), ('Arco de Caçador', '8 a 15'), ('Arco de Mana', '6 a 10; flecha de mana 10 a 15'),
+             ('Mão do Atirador Morto', '12 a 20'), ('Zarabatana Goblin', '10 a 15 + veneno'), ('Estilingue de Cobre', '4 a 6 (conforme a munição e a puxada)')],
+            head=('Arma', 'Dano'))]),
+    ('magicblocks:improvised_pistol', 'A <b>Pistola Improvisada</b> é a primeira pistola do Atirador: cano de bambu e muita fé. Pente de <b>5 balas de chumbo</b>, '
+     '<b>5 de dano</b> (6 mirando). O <b>esquerdo</b> atira, o <b>direito</b> mira e o <b>R</b> recarrega gastando <b>1 pepita de ferro por bala</b>.',
+     [crafting('improvised_pistol')]),
+    ('magicblocks:unstable_pistol', 'A <b>Pistola Instável</b> leva o Cristal Instável: pente de <b>8</b>, <b>12 de dano</b> (14 mirando) e <b>recarrega com mana</b>. '
+     'Cada tiro sai de um elemento: <b>fogo</b> queima, <b>gelo</b> deixa lento e <b>choque</b> pula para o inimigo mais perto; a cor do cristal mostra o próximo tiro. '
+     'Às vezes ela <b>falha e te dá um choque</b> (8%, 4% mirando). Habilidade fixa <b>Sobrecarga</b> (tecla <b>V</b>, 2 de mana): os 3 próximos tiros saem mais fortes, '
+     'mas a chance de falha sobe para 20%.',
+     [crafting('unstable_pistol')]),
+    ('magicblocks:copper_slingshot', 'O <b>Estilingue de Cobre</b>: segure o direito para puxar e solte para atirar; quanto mais puxar, mais forte e mais longe. Mostra as duas mãos em primeira pessoa.',
+     [table([('Pedregulho', '4 de dano'), ('Pepita de ferro', '6 de dano'), ('Pepita de ouro', '5 de dano e <b>ricocheteia</b> para outro inimigo'),
+             ('Cascalho', '<b>Cega</b> por 2 s'), ('Areia', 'Cega por 2 s e pode <b>atordoar</b> por 2 s')], head=('Munição', 'Efeito')),
+      crafting('copper_slingshot')]),
+    ('magicblocks:oath_pistol', 'A <b>Pistola do Juramento</b>, de prata com runas e Garras do Alfa, atira balas de mana: tambor de <b>6</b>, '
+     '<b>20 de dano</b> (24 mirando), <b>R</b> recarrega gastando 1 pepita de ferro por bala; sem mirar o tiro espalha um pouco. '
+     'Habilidade fixa <b>Jurar</b> (tecla <b>V</b>, 1 de mana): jura o monstro na mira. Enquanto o juramento durar, todo tiro nele é <b>crítico (1,5x)</b> e o '
+     '<b>persegue atravessando paredes</b>, mas você perde meio coração a cada 2 s, ignorando a armadura (uma runa dourada flutua sobre o alvo). '
+     'Matar o alvo cumpre o juramento: <b>3 corações e 2 de mana</b> de volta. Guardar a pistola, se afastar ou jurar de novo quebra o juramento. '
+     'As partes douradas podem ser <b>pintadas</b> com corante na bancada.',
+     [crafting('oath_pistol')]),
+    ('magicblocks:hunting_rifle', 'O <b>Rifle de Caça</b> é um rifle de pederneira carregado pela boca: <b>um tiro por recarga</b>. O <b>esquerdo</b> atira, '
+     'segurar o <b>direito</b> leva a arma ao olho com <b>zoom</b> e o tiro sai certeiro (sem mirar ele espalha um pouco). O <b>R</b> recarrega: a pólvora e depois a '
+     'pepita de ferro descem pelo cano (<b>1 pólvora e 1 pepita por tiro</b>). Bala reta de <b>15 de dano</b> e <b>50 blocos</b>, tiro na cabeça <b>x1,5</b>.',
+     [crafting('hunting_rifle')]),
+    ('magicblocks:draconic_sentence', 'A <b>Sentença Dracônica</b> é o rifle que o Cappy usa na última provação: coronha de madeira e o cano virando um dragão dourado. '
+     'Atira como o Rifle de Caça, mas sem pólvora: cada recarga gasta só <b>1 pepita de ferro</b>, e cada tiro dá <b>50 de dano</b>. '
+     'Habilidade fixa <b>Dragão</b> (tecla <b>V</b>, 1 de mana, descansa 8 s): solta um <b>dragão japonês</b> que serpenteia atrás da última criatura que você acertou '
+     '(ou de quem estiver na mira), morde e incendeia quem encostar (20 de dano). Ele não atravessa blocos.',
+     [note('Não tem receita: <b>10%</b> de chance a cada vitória contra o <a href="criaturas.html#cappy-spawn-egg">Cappy</a> na última provação (revanches contam).')]),
+    ('magicblocks:dead_marksman_hand', 'A <b>Mão do Atirador Morto</b> é uma besta de madeira podre agarrada por uma luva de ossos que se mexe sozinha. '
+     'Segure o direito para armar o virote, como uma besta; armada, o direito dispara e a <b>Mão mira sozinha</b> no alvo dela (primeiro quem te ataca, depois o de menos vida). '
+     '15% das vezes ela <b>discorda</b> e atira no monstro mais forte. <b>12 a 20 de dano</b> e 35% de chance de <b>Wither</b>. Depois de 3 minutos sem matar ela fica '
+     '<b>com fome</b> e aperta a sua mão (meio coração a cada 5 s); 5 abates em 30 s a deixam <b>saciada</b> por 20 s (arma duas vezes mais rápido e não discorda). '
+     'Usa flechas ou, sem elas, ossos. Conta como arco para a Árvore do Atirador.',
+     [note('Não tem receita: só em baús de masmorras, postos avançados de saqueadores, mansões da floresta, cidades antigas, fortalezas e bastiões.')]),
+    ('magicblocks:training_revolver', 'O <b>Revólver de Treino</b> é o que o Cappy usa nos duelos: balas de chumbo de <b>2 de dano</b>, tambor de 6, '
+     '<b>inquebrável</b> e a recarga <b>não gasta mana</b>.',
+     [note('Prêmio da segunda provação do <a href="criaturas.html#cappy-spawn-egg">Cappy</a>, ou compre dele (Shift + direito) por 5 moedas de prata.')]),
+    ('magicblocks:gunslinger_hat', 'O <b>Chapéu de Atirador</b> (o chapéu de xerife do Cappy) dá <b>+15% de dano com armas de atirador</b>, na cabeça ou no slot de cabeça do Curios. '
+     'Como capacete protege como o de diamante. Inquebrável.',
+     [note('Prêmio da última provação do <a href="criaturas.html#cappy-spawn-egg">Cappy</a>.')]),
+    ('magicblocks:gunslinger_mantle', 'Depois da última provação, o Cappy deixa escolher <b>um</b> de dois prêmios. O <b>Manto do Atirador</b> é um peitoral com a proteção do de ferro: '
+     'armas de atirador <b>carregam e recarregam 15% mais rápido</b> e você anda <b>20% mais rápido</b>. O <b>Posicionamento Estratégico</b> é uma habilidade ativa da '
+     'Árvore do Atirador (botão de bater, <b>1 de mana</b>, recarga de 8 s): teleporta você até <b>15 blocos</b> para onde está mirando (no máximo 3 blocos acima ou abaixo), '
+     'deixando um rastro de dash. Ela aparece na árvore como presente do Cappy e não pode ser comprada.', []),
+    ('magicblocks:dragon_cannon', 'O <b>Canhão de Dragão</b> é uma manopla de Metal Solar vestida na mão e no antebraço, com o Núcleo do Eclipse e o Núcleo de Wyvern. '
+     'Segure o <b>direito</b> para mirar (zoom leve e retículo); o <b>esquerdo</b> dispara uma <b>lança dourada de energia solar</b> por segundo, com coice. '
+     'A lança explode na primeira criatura ou bloco (some depois de 50 blocos): <b>35 de dano direto</b> (45 mirando) e <b>15 em área</b>. Acerto direto gasta a '
+     'armadura do alvo (uma peça sorteada perde 25 de durabilidade, as outras 10). Nunca quebra nem acende blocos. Só na mão principal. Usa a Árvore do Atirador.',
+     [crafting('dragon_cannon'),
+      note('O <b>Núcleo do Eclipse</b> sai de um <a href="rituais.html#eclipse-core">ritual</a> e o <b>Núcleo de Wyvern</b> cai do '
+           '<a href="criaturas.html#wyvern-king-spawn-egg">Rei das Wyverns</a>.')]),
+    ('magicblocks:iron_shield', 'Os <b>Escudos de material</b>: Pedra, Ferro, Ouro, Diamante e Netherita, e das armaduras do mod (Mago, Elemental, Abissal, Manilium, Leviatã, '
+     'Celestial, Wyvern e Mithril). Defendem como o escudo comum, mudando a textura e a durabilidade. <b>Qualquer escudo na mão</b> (em qualquer mão, mesmo sem levantar) '
+     'tira um pouco de cada dano: 0,5 o de madeira, 1 o de ferro, 1,5 o de diamante e 2 do de netherita para cima.',
+     [note('Bancada: um escudo no meio e 4 do material em cruz (o Celestial usa o Escudo do Leviatã e Barras de Manilium).'),
+      crafting('iron_shield'), crafting('diamond_shield'), crafting('netherite_shield')]),
+    ('magicblocks:blazesteel_chestplate', 'A <b>Armadura de Blazesteel</b>: placas escuras com detalhes dourados, ombreiras grandes e núcleos laranja que brilham no escuro. '
+     'Defesa de diamante, um pouco mais resistente. Com o <b>conjunto completo</b> você fica <b>imune ao fogo</b>.',
+     [crafting('blazesteel_helmet'), crafting('blazesteel_chestplate'), crafting('blazesteel_leggings'), crafting('blazesteel_boots')]),
+    ('magicblocks:blazesteel_ring', 'O <b>Anel de Blazesteel</b> vai no slot de anel ou de bracelete do Curios e dá <b>+20% de mana máxima</b>. No '
+     '<a href="rituais.html">Altar de Rituais</a> o fogo dentro dele desperta: é a base dos três <b>braceletes do Nether</b>. Os braceletes funcionam no inventário, '
+     'na mão secundária ou no Curios (o do Curios tem prioridade e só cabe um lá); <b>G</b> liga e desliga e passa pelos três (com o Talismã, agachado + G). '
+     'Braceletes, o Bracelete de Slime e o Orbe do Iniciante <b>não se perdem ao morrer</b>.',
+     [crafting('blazesteel_ring')]),
+    ('magicblocks:crimson_bracelet', 'O <b>Bracelete Carmesim</b> põe um círculo mágico de fogo carmesim na palma da mão. De mão vazia, o <b>esquerdo</b> dispara '
+     '<b>mini bolas de fogo</b> (10 de dano, 6 cargas); a mana só é gasta ao recarregar, <b>1 para cada 3 cargas</b> (R recarrega, ou sozinho quando acabam). '
+     '<b>Segurar o direito</b> aquece uma barra; ao soltar sai uma <b>bola de fogo vermelha</b> muito rápida, de até <b>35 de dano</b>, que gasta todas as cargas.',
+     [note('<a href="rituais.html#crimson-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Blaze, 2 Essências de Mana e 2 Cargas de Fogo.')]),
+    ('magicblocks:celestial_bracelet', 'O <b>Bracelete Celeste</b> cria círculos de luz celeste. <b>Pulo duplo</b> cria plataformas 3x3 embaixo dos pés: pular sobe, agachar desce, '
+     'e o voo acaba ao pisar num bloco, com outro pulo duplo ou sem mana (1 de mana a cada 5 s, 4 vezes mais em luta de chefe, até 20 blocos acima do chão). '
+     'De mão vazia, <b>segurar o direito</b> cria um <b>escudo na frente</b> (2 de mana, aguenta 300 de dano); com ele ativo, o <b>esquerdo</b> lança um '
+     '<b>escudo grande 3x3</b> que dura até 10 s e é uma parede para quem não é aliado. Os escudos só protegem pela frente, e você e seus aliados atacam através deles.',
+     [note('<a href="rituais.html#celestial-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Mana, 2 Membranas de Phantom, 1 Lápis-lazúli e 1 Cogumelo de Mana.')]),
+    ('magicblocks:light_bracelet', 'O <b>Bracelete de Luz</b> ilumina em volta sem gastar mana. De mão vazia, o <b>esquerdo</b> usa a <b>Luz Restauradora</b>: cura <b>20% da vida máxima</b> '
+     'de quem estiver na mira (1 de mana); sem alvo, olhando para baixo, cura você. <b>Segure o direito</b> para carregar o <b>clarão</b> e solte com a carga cheia (2 de mana): '
+     'quem não for aliado e estiver olhando fica com a tela branca por 2 s, e os mobs ficam atordoados. Paredes protegem do clarão, que leva 8 s para recarregar.',
+     [note('<a href="rituais.html#light-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Mana, 2 Maçãs Douradas, 1 Fruta de Mana e 1 Poção de Cura Instantânea II.')]),
+    ('magicblocks:death_scythe', 'A <b>Foice da Morte</b>: arma pesada que seca a vida do alvo a cada golpe (<b>Wither por 3 s</b>) e, ao matar, colhe a alma e <b>cura 2 corações</b>.',
+     [note('Sempre cai da <a href="criaturas.html#soul-altar">Morte</a>.')]),
+    ('magicblocks:thorn_crown', 'A <b>Coroa de Espinhos da Morte</b> vai na cabeça ou no slot de cabeça do Curios. Penitentes e Carcereiros <b>nunca atacam você</b>, mas o resto do mundo '
+     'machuca <b>20% mais</b>. <b>Segunda morte</b>: uma vez a cada 10 minutos, um golpe fatal te deixa com <b>4 corações</b> e solta uma onda de almas que empurra tudo em volta.',
+     [note('Drop raro da <a href="criaturas.html#soul-altar">Morte</a> (20%).')]),
+])
+for _lst in (ARMAS, RECURSOS):   # textos que mudaram na 1.0.298 e depois
+    for _i, _e in enumerate(_lst):
+        if _e[0] == 'magicblocks:mana_revolver':
+            _lst[_i] = (_e[0], _e[1].replace('<b>7 de dano</b> (9 mirando)', '<b>15 de dano</b> (18 mirando)'), _e[2])
+
+
+
 PAGES = [
     ('recursos', 'Recursos', 'Materiais, essências e itens úteis.', RECURSOS),
     ('blocos', 'Blocos', 'Blocos que você coloca no mundo.', BLOCOS),
@@ -1500,12 +1785,15 @@ def display_name(item_id):
         return 'Nature Infuser'
     if item_id in DISPLAY:
         return DISPLAY[item_id]
-    return name(item_id)
+    n = name(item_id)
+    if item_id.endswith('_spawn_egg'):
+        n = re.sub(r'^Ovo Gerador (de|do|da) ', '', n)
+    return n
 
 
 def topbar(active):
     tabs = ''.join('<a href="%s.html"%s>%s</a>' % (slug, ' class="on"' if slug == active else '', title)
-                   for slug, title, _, _ in PAGES) + ('<a href="rituais.html"%s>Rituais</a>' % (' class="on"' if active == 'rituais' else '')) + ('<a href="infusor.html"%s>Infusor</a>' % (' class="on"' if active == 'infusor' else '')) + ('<a href="integracoes.html"%s>Integrações</a>' % (' class="on"' if active == 'integracoes' else '')) + ('<a href="balanceamento.html"%s>Balanceamento</a>' % (' class="on"' if active == 'balanceamento' else ''))
+                   for slug, title, _, _ in PAGES) + ('<a href="sets.html"%s>Sets</a>' % (' class="on"' if active == 'sets' else '')) + ('<a href="rituais.html"%s>Rituais</a>' % (' class="on"' if active == 'rituais' else '')) + ('<a href="infusor.html"%s>Infusor</a>' % (' class="on"' if active == 'infusor' else '')) + ('<a href="integracoes.html"%s>Integrações</a>' % (' class="on"' if active == 'integracoes' else '')) + ('<a href="balanceamento.html"%s>Balanceamento</a>' % (' class="on"' if active == 'balanceamento' else ''))
     return ('<header class="top"><a class="brand" href="index.html"><img src="img/logo.png" alt="">Magic &amp; Blocks <small>wiki</small></a>'
             '<nav class="tabs">%s</nav><a class="btn small" href="%s" target="_blank" rel="noopener">&#10084; Apoiar</a></header>') % (tabs, SUPPORT)
 
@@ -1522,15 +1810,38 @@ def page(title, body, active=''):
             '<script src="wiki.js"></script></body></html>') % (html.escape(title), topbar(active), body, SUPPORT)
 
 
+def entry_keys(entries):
+    """Âncora de cada entrada; um item que aparece de novo na mesma página ganha -2, -3..."""
+    seen, keys = {}, []
+    for item_id, _, _ in entries:
+        k = anchor(item_id)
+        seen[k] = seen.get(k, 0) + 1
+        keys.append(k if seen[k] == 1 else '%s-%d' % (k, seen[k]))
+    return keys
+
+
+def entry_title(item_id, intro, repeated):
+    """Nome da entrada. Quando o item não tem nome próprio ou já apareceu na página, usa o primeiro destaque do texto."""
+    n = display_name(item_id)
+    raw = n == item_id.split(':')[1]
+    if raw or repeated:
+        m = re.search(r'<b>([^<]{3,60})</b>', intro)
+        if m:
+            t = html.unescape(m.group(1)).strip()
+            return t[0].upper() + t[1:]
+    return n
+
+
 def category_page(slug, title, subtitle, entries):
-    side = ''.join('<a href="#%s"><img src="%s" alt="">%s</a>' % (anchor(i), icon(i), html.escape(display_name(i)))
-                   for i, _, _ in entries)
+    keys = entry_keys(entries)
+    titles = [entry_title(i, intro, k != anchor(i)) for k, (i, intro, _) in zip(keys, entries)]
+    side = ''.join('<a href="#%s"><img src="%s" alt="">%s</a>' % (k, icon(i), html.escape(t))
+                   for k, t, (i, _, _) in zip(keys, titles, entries))
     cards = ''
-    for item_id, intro, extras in entries:
+    for k, t, (item_id, intro, extras) in zip(keys, titles, entries):
         cards += ('<article class="entry" id="%s" data-name="%s"><div class="head"><span class="slot big"><img src="%s" alt=""></span>'
                   '<div><h3>%s</h3><p>%s</p></div></div>%s</article>') % (
-            anchor(item_id), html.escape(display_name(item_id).lower()), icon(item_id), html.escape(display_name(item_id)),
-            intro, ''.join(extras))
+            k, html.escape(t.lower()), icon(item_id), html.escape(t), intro, ''.join(extras))
     extra_top = ''
     if slug == 'blocos-magicos':
         extra_top = ('<div class="callout"><b>Mana:</b> você tem 10 de mana (o orbe entre a vida e a fome), que recupera 1 a cada '
@@ -1758,6 +2069,45 @@ INFUSOES = [
      'Qualquer muda vira a <b>Muda de Mana</b>.', 'Qualquer muda serve (menos a própria Muda de Mana).'),
 ]
 
+# ---- 1.0.253 a 1.0.315: nomes, rituais e infusões ----
+DISPLAY.update({
+    'magicblocks:cappy_spawn_egg': 'Cappy, o treinador de tiro',
+    'magicblocks:wyvern_king_spawn_egg': 'Rei das Wyverns',
+    'magicblocks:wyvern_saddle': 'Wyvern domada',
+    'magicblocks:draconic_nest': 'Habilidades e relíquias da Wyvern',
+    'magicblocks:iron_wyvern_barding': 'Armaduras de Wyvern',
+    'magicblocks:iron_shield': 'Escudos de material',
+    'magicblocks:penitent_spawn_egg': 'Jardim das Almas Penitentes',
+    'magicblocks:soul_altar': 'A Morte',
+    'magicblocks:blazesteel_chestplate': 'Armadura de Blazesteel',
+    'magicblocks:penitent_planks': 'Madeira Penitente',
+    'minecraft:bow': 'Dano das armas do Atirador',
+    'magicblocks:gunslinger_mantle': 'Manto do Atirador e Posicionamento Estratégico',
+})
+
+RITUAIS.extend([
+    ('eclipse_core', 'Núcleo do Eclipse', 'magicblocks:eclipse_heart', ['magicblocks:sunsteel_ingot'] * 4, ['magicblocks:lunar_fragment'] * 4, 20000,
+     'magicblocks:eclipse_core', 'Cria o <b>Núcleo do Eclipse</b>, o coração do <a href="armas-e-armaduras.html#dragon-cannon">Canhão de Dragão</a>.', 'Os itens podem ir em qualquer ordem.'),
+    ('sunsteel_wyvern_barding', 'Armadura de Wyvern de Metal Solar', 'magicblocks:manilium_wyvern_barding',
+     ['magicblocks:sunsteel_block', 'magicblocks:sunsteel_ingot', 'magicblocks:sunsteel_ingot', 'magicblocks:sunsteel_ingot'],
+     ['magicblocks:sunsteel_ingot', 'minecraft:iron_block', 'minecraft:iron_block', 'minecraft:iron_block'], 20000,
+     'magicblocks:sunsteel_wyvern_barding', 'Cria a <b>Armadura de Wyvern de Metal Solar</b>: sopro de fogo e ataques que queimam.', ''),
+    ('crimson_bracelet', 'Bracelete Carmesim', 'magicblocks:blazesteel_ring', ['magicblocks:blaze_essence'] * 4,
+     ['magicblocks:mana_essence', 'magicblocks:mana_essence', 'minecraft:fire_charge', 'minecraft:fire_charge'], 8000,
+     'magicblocks:crimson_bracelet', 'Cria o <a href="armas-e-armaduras.html#crimson-bracelet">Bracelete Carmesim</a>.', ''),
+    ('celestial_bracelet', 'Bracelete Celeste', 'magicblocks:blazesteel_ring', ['magicblocks:mana_essence'] * 4,
+     ['minecraft:phantom_membrane', 'minecraft:phantom_membrane', 'minecraft:lapis_lazuli', 'magicblocks:mana_mushroom'], 8000,
+     'magicblocks:celestial_bracelet', 'Cria o <a href="armas-e-armaduras.html#celestial-bracelet">Bracelete Celeste</a>.', ''),
+    ('light_bracelet', 'Bracelete de Luz', 'magicblocks:blazesteel_ring', ['magicblocks:mana_essence'] * 4,
+     ['minecraft:golden_apple', 'minecraft:golden_apple', 'magicblocks:mana_fruit', 'minecraft:potion'], 8000,
+     'magicblocks:light_bracelet', 'Cria o <a href="armas-e-armaduras.html#light-bracelet">Bracelete de Luz</a>.', 'A poção é de <b>Cura Instantânea II</b>.'),
+])
+INFUSOES.extend([
+    ('blazesteel', 'Barra de Blazesteel', 'minecraft:iron_ingot', 'magicblocks:blaze_essence', 'magicblocks:blazesteel_ingot', 15,
+     'A barra de ferro vira uma <b>Barra de Blazesteel</b>.', 'A Essência de Blaze é um drop raro do Blaze.'),
+])
+
+
 INF_DIR = os.path.join(SITE, 'img', 'infusor')
 
 
@@ -1856,15 +2206,359 @@ INTEGRACOES = [
 
 
 def integrations_page():
-    side = ''.join('<a href="#%s"><img src="%s" alt="">%s</a>' % (k, icon(ic), html.escape(n.replace('\\', ''))) for k, n, ic, _, _ in INTEGRACOES)
+    logo = lambda k, ic: 'img/mods/%s.png' % k if os.path.exists(os.path.join(SITE, 'img', 'mods', k + '.png')) else icon(ic)
+    side = ''.join('<a href="#%s"><img src="%s" alt="">%s</a>' % (k, logo(k, ic), html.escape(n.replace('\\', ''))) for k, n, ic, _, _ in INTEGRACOES)
     cards = ''
     for key, nome, ic, intro, extras in INTEGRACOES:
-        cards += ('<article class="entry" id="%s" data-name="%s"><div class="head"><span class="slot big"><img src="%s" alt=""></span>'
-                  '<div><h3>%s</h3><p>%s</p></div></div>%s</article>') % (key, html.escape(nome.lower()), icon(ic), nome, intro, ''.join(extras))
+        cards += ('<article class="entry" id="%s" data-name="%s"><div class="head"><img class="modlogo" src="%s" alt="Logo do %s">'
+                  '<div><h3>%s</h3><p>%s</p></div></div>%s</article>') % (key, html.escape(nome.lower()), logo(key, ic), html.escape(nome.replace('\\', '')), nome, intro, ''.join(extras))
     body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
             '<div class="side-list">%s</div></aside><main><h1>Integrações</h1><p class="sub">Mods que conversam com o Magic &amp; Blocks. '
             'Todos são <b>opcionais</b>: sem eles nada disso aparece e o mod funciona normalmente.</p>%s</main></div>') % (side, cards)
     return page('Integrações', body, 'integracoes')
+
+
+# ===================================================================== sets (aba propria)
+
+ARMOR_TEX = os.path.join(MOD_TEX, 'models', 'armor')
+SETS_DIR = os.path.join(SITE, 'img', 'sets')
+SET_FRAMES = 24
+
+# Dano mostrado nos cards (do código do mod: 1 + bônus do material + dano da arma)
+DANO = {
+    'unstable_sword': '7', 'unstable_gauntlet': '11', 'unstable_whip': '7 (até 3x carregado)', 'unstable_pistol': '12 (14 mirando)',
+    'elemental_shotgun': '35 de perto', 'unstable_bow': 'flecha +1,5',
+    'crimson_bracelet': '10 por bola; 35 carregada', 'wyvern_gauntlet': '13',
+    'manilium_sword': '38 + 1 por Estrela de Mana', 'manilium_battleaxe': '42', 'manilium_gauntlet': '18 (+6 mágico em 20%)',
+    'abyssal_dagger': '80', 'manilium_beast_sword': '60',
+    'solar_dagger': '60', 'solar_spear': '65', 'solar_sword': '70', 'sunsteel_battleaxe': '78', 'solar_whip': '14 (até 3x carregado)',
+    'solar_gauntlet': '10 (soco vestido +6)', 'mithril_sword': '9', 'mithril_axe': '11', 'mithril_pickaxe': '7',
+    'werewolf_glove': None,
+}
+
+# (âncora, nome, textura, modelo, cor padrão da tinta, [capacete, peitoral, calças, botas], defesa por peça,
+#  resistência, repulsão, entrada da wiki com o texto do set (ou texto próprio), [itens do set])
+SETS = [
+    ('mago', 'Mago', 'mage', 'mage', None, ['mage_hat', 'mage_robe', 'mage_pants', 'mage_boots'], (3, 7, 5, 3), 1, 0,
+     'magicblocks:mage_robe', ['mage_shield', 'mage_cloth']),
+    ('lobo', 'Lobo', 'wolf', 'wolf', 0x8C8C94, ['wolf_helmet', 'wolf_chestplate', 'wolf_leggings', 'wolf_boots'], (3, 6, 5, 2), 1, 0,
+     'magicblocks:wolf_helmet', ['werewolf_glove', 'wolf_pelt']),
+    ('elemental', 'Elemental e Instável', 'elemental_none', 'vanilla', None,
+     ['elemental_helmet', 'elemental_chestplate', 'elemental_leggings', 'elemental_boots'], (3, 8, 6, 3), 2.5, 0.05,
+     'magicblocks:elemental_chestplate', ['elemental_shield', 'unstable_sword', 'unstable_pickaxe', 'unstable_dagger', 'unstable_spear',
+                                          'unstable_gauntlet', 'unstable_whip', 'unstable_bow', 'unstable_pistol', 'elemental_shotgun']),
+    ('blazesteel', 'Blazesteel', 'blazesteel', 'vanilla', None,
+     ['blazesteel_helmet', 'blazesteel_chestplate', 'blazesteel_leggings', 'blazesteel_boots'], (3, 8, 6, 3), 2.5, 0.05,
+     'magicblocks:blazesteel_chestplate', ['blazesteel_ring', 'crimson_bracelet', 'celestial_bracelet', 'light_bracelet']),
+    ('wyvern', 'Escamas de Wyvern', 'wyvern', 'wyvern', None,
+     ['wyvern_helmet', 'wyvern_chestplate', 'wyvern_leggings', 'wyvern_boots'], (3, 8, 6, 3), 2, 0,
+     'magicblocks:wyvern_chestplate', ['wyvern_gauntlet', 'wyvern_shield']),
+    ('manilium', 'Manilium', 'manilium', 'manilium', 0x7FE6FF,
+     ['manilium_helmet', 'manilium_chestplate', 'manilium_leggings', 'manilium_boots'], (4, 9, 7, 4), 5, 0.12,
+     'magicblocks:manilium_chestplate', ['manilium_sword', 'manilium_battleaxe', 'manilium_gauntlet', 'manilium_shield']),
+    ('abissal', 'Abissal', 'abyssal', 'vanilla', None,
+     ['abyssal_helmet', 'abyssal_chestplate', 'abyssal_leggings', 'abyssal_boots'], (4, 8, 7, 3), 4, 0.1,
+     'magicblocks:abyssal_chestplate', ['abyssal_dagger', 'abyssal_anchor', 'abyssal_shield']),
+    ('leviata', 'Leviatã (Besta)', 'leviathan', 'leviathan', 0xFFFFFF,
+     ['leviathan_helmet', 'leviathan_chestplate', 'leviathan_leggings', 'leviathan_boots'], (5, 10, 7, 5), 6.5, 0.15,
+     'magicblocks:leviathan_chestplate', ['leviathan_shield', 'leviathan_claw']),
+    ('besta-celestial', 'Besta Celestial', 'celestial_beast', 'leviathan', None,
+     ['celestial_beast_helmet', 'celestial_beast_chestplate', 'celestial_beast_leggings', 'celestial_beast_boots'], (6, 10, 8, 6), 8, 0.2,
+     'A armadura do Leviatã fundida com a de Manilium: na <b>Mesa de Ferraria</b>, o <b>Molde de Melhoria de Leviatã</b> + a peça de Leviatã + '
+     'a peça de Manilium. As partes roxas viram uma <b>galáxia animada</b> e ela conta como peça de Manilium nos reforços do Nature Infuser.',
+     ['manilium_beast_sword', 'celestial_shield']),
+    ('metal-solar', 'Metal Solar', 'solar', 'solar', 0x6B7080,
+     ['solar_helmet', 'solar_chestplate', 'solar_leggings', 'solar_boots'], (6, 10, 8, 6), 10, 0.2,
+     'magicblocks:solar_chestplate', ['solar_dagger', 'solar_spear', 'solar_sword', 'sunsteel_battleaxe', 'solar_whip', 'solar_gauntlet',
+                                      'solar_wings', 'solar_shield']),
+    ('mithril', 'Mithril', 'mithril', 'vanilla', None,
+     ['mithril_helmet', 'mithril_chestplate', 'mithril_leggings', 'mithril_boots'], (7, 11, 9, 7), 11, 0.3,
+     'magicblocks:mithril_chestplate', ['mithril_sword', 'mithril_axe', 'mithril_pickaxe', 'mithril_shovel', 'mithril_hoe', 'mithril_shield']),
+]
+
+
+def _where_index():
+    """nome do item (título de um slot de resultado) -> (página, âncora) da entrada que mostra a receita."""
+    out = {}
+    for slug, _, _, entries in PAGES:
+        for key, (item_id, intro, extras) in zip(entry_keys(entries), entries):
+            for n in re.findall(r'slot big" title="([^"]+)"', ''.join(extras)):
+                out.setdefault(html.unescape(n), (slug + '.html', key))
+    for rid, nome, cat, cross, diag, energy, res, *_ in RITUAIS:
+        if res:
+            out.setdefault(name(res), ('rituais.html', rid))
+    for key, nome, inp, cat, res, *_ in INFUSOES:
+        out.setdefault(name(res), ('infusor.html', key))
+    return out
+
+
+def where(item_id, idx, widx, fallback=None):
+    """Para onde um item leva: a entrada dele, a receita/ritual/infusão que o produz, ou onde obter."""
+    if item_id in idx:
+        return '%s.html#%s' % (idx[item_id][0], idx[item_id][1])
+    w = widx.get(name(item_id))
+    if w:
+        return '%s#%s' % w
+    return fallback
+
+
+def _entry_index():
+    """id -> (página, âncora, texto) da primeira entrada de cada item."""
+    idx = {}
+    for slug, _, _, entries in PAGES:
+        for key, (item_id, intro, _) in zip(entry_keys(entries), entries):
+            idx.setdefault(item_id, (slug, key, intro))
+    return idx
+
+
+def _plain(htmltext):
+    return html.unescape(re.sub(r'<[^>]+>', '', htmltext))
+
+
+def _short(text, limit=190):
+    """As primeiras frases de um texto, até ~limit caracteres."""
+    text = _plain(text).strip()
+    out = ''
+    for frase in re.split(r'(?<=[.!?])\s+', text):
+        if out and len(out) + len(frase) > limit:
+            break
+        out = (out + ' ' + frase).strip()
+    if len(out) > limit + 60:
+        out = out[:limit].rsplit(' ', 1)[0] + '…'
+    return out
+
+
+def _item_text(item_id, idx):
+    p = item_id.split(':')[1]
+    for k in ('guide.magicblocks.desc.' + p,):
+        if LANG.get(k):
+            return _short(LANG[k])
+    if item_id in idx:
+        return _short(idx[item_id][2])
+    tips = [strip_codes(v) for k, v in LANG.items() if k.startswith('tooltip.magicblocks.' + p) and '%s' not in v and '%d' not in v]
+    if tips:
+        return _short(' '.join(tips))
+    if p.endswith('_shield'):
+        return 'Escudo de material: defende como o comum e, na mão (qualquer mão), tira um pouco de cada dano que você leva.'
+    return ''
+
+
+def _armor_layers(tex, tint):
+    def L(n):
+        p = os.path.join(ARMOR_TEX, n + '.png')
+        return Image.open(p) if os.path.exists(p) else None
+    layers = [('outer', L(tex + '_layer_1'), tint, False), ('inner', L(tex + '_layer_2'), tint, False)]
+    for suf in ('_layer_%d_overlay', '_accent_layer_%d', '_border_layer_%d'):
+        layers += [('outer', L(tex + suf % 1), None, False), ('inner', L(tex + suf % 2), None, False)]
+    layers += [('outer', L(tex + '_glow_1'), None, True), ('inner', L(tex + '_glow_2'), None, True)]
+    return layers
+
+
+def set_sprite(slug, tex, model, tint):
+    """Tira com SET_FRAMES ângulos da armadura no suporte (gira na página). Só redesenha se algo mudou."""
+    out = os.path.join(SETS_DIR, slug + '.png')
+    deps = [os.path.join(SITE, 'modelos_armadura.json'), os.path.join(SITE, 'armadura_stand.py')]
+    deps += [os.path.join(ARMOR_TEX, f) for f in os.listdir(ARMOR_TEX) if f.startswith(tex + '_')]
+    if os.path.exists(out) and os.path.getmtime(out) >= max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
+        return 'img/sets/%s.png' % slug
+    if jar is None or not os.path.exists(deps[0]):
+        return None
+    stand = Image.open(io.BytesIO(jar.read('assets/minecraft/textures/entity/armorstand/wood.png')))
+    models = json.load(open(deps[0], encoding='utf-8'))
+    frames = armadura_stand.render_frames(models, model, _armor_layers(tex, tint), stand,
+                                          yaws=[-30 + i * 360.0 / SET_FRAMES for i in range(SET_FRAMES)])
+    fw, fh = frames[0].size
+    strip = Image.new('RGBA', (fw * len(frames), fh), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        strip.paste(f, (i * fw, 0))
+    os.makedirs(SETS_DIR, exist_ok=True)
+    strip.quantize(colors=255, method=Image.FASTOCTREE, dither=Image.NONE).save(out, optimize=True)
+    print('  set desenhado:', slug)
+    return 'img/sets/%s.png' % slug
+
+
+def sets_page():
+    idx = _entry_index()
+    widx = _where_index()
+    side, cards = '', ''
+    for slug, nome, tex, model, tint, pieces, defense, tough, kb, desc, items in SETS:
+        ids = ['magicblocks:' + p for p in pieces]
+        side += '<a href="#%s"><img src="%s" alt="">%s</a>' % (slug, icon(ids[1]), html.escape(nome))
+        own = idx.get(desc) if desc.startswith('magicblocks:') else None
+        fb = ('%s.html#%s' % (own[0], own[1])) if own else '#%s' % slug
+        rows = ''.join('<li><a class="pc-link" href="%s">%s<span class="pc-name">%s</span><span class="pc-def">+%d</span></a></li>' % (
+            where(i, idx, widx, fb), slot(i), html.escape(display_name(i)), d) for i, d in zip(ids, defense))
+        stats = ('<div class="set-stats"><span><b>%d</b> armadura</span><span><b>%s</b> resistência</span>%s</div>') % (
+            sum(defense), ('%g' % (tough * 4)).replace('.', ','),
+            '<span><b>%d%%</b> menos empurrão</span>' % min(100, round(kb * 400)) if kb else '')
+        if desc.startswith('magicblocks:') and desc in idx:
+            pg, key, intro = idx[desc]
+            text = '<p>%s</p><a class="more" href="%s.html#%s">Ver tudo na wiki &rarr;</a>' % (_short(intro, 420), pg, key)
+        else:
+            text = '<p>%s</p>' % desc
+        sprite = set_sprite(slug, tex, model, tint)
+        stand = ('<div class="spin" role="img" aria-label="Armadura %s num suporte, girando" style="background-image:url(%s)" data-frames="%d"></div>'
+                 '<span class="spin-hint">arraste para girar</span>') % (html.escape(nome), sprite, SET_FRAMES) if sprite else ''
+        item_cards = ''
+        for p in items:
+            iid = 'magicblocks:' + p
+            dano = DANO.get(p)
+            href = where(iid, idx, widx)
+            nm = html.escape(display_name(iid))
+            item_cards += ('<%s class="set-item"%s>%s<div><h4>%s</h4>%s<p>%s</p></div></%s>') % (
+                'a' if href else 'div', ' href="%s"' % href if href else '', slot(iid), nm,
+                '<span class="dmg">&#9876; %s de dano</span>' % dano if dano else '', html.escape(_item_text(iid, idx)), 'a' if href else 'div')
+        cards += ('<section class="set entry" id="%s" data-name="%s"><div class="set-top"><div class="set-main"><h2>%s</h2>'
+                  '<ul class="set-pieces">%s</ul>%s%s</div><div class="set-stand">%s</div></div>%s</section>') % (
+            slug, html.escape(nome.lower()), html.escape(nome), rows, stats, text, stand,
+            '<div class="set-items">%s</div>' % item_cards if item_cards else '')
+    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+            '<div class="side-list">%s</div></aside><main><h1>Sets</h1><p class="sub">Cada conjunto de armadura com as peças, a defesa, '
+            'o modelo no suporte (arraste para girar) e as armas e itens do mesmo material, do mais fraco ao mais forte.</p>%s</main></div>') % (side, cards)
+    return page('Sets', body, 'sets')
+
+
+# ===================================================================== criaturas (cartões com modelo 3D)
+
+import dados_criaturas
+
+MOB_TEX = os.path.join(MOD, 'assets', 'magicblocks', 'textures', 'entity')
+MOBS_DIR = os.path.join(SITE, 'img', 'mobs')
+LOOT_DIR = os.path.join(MOD, 'data', 'magicblocks', 'loot_tables', 'entities')
+MOB_ICON_FALLBACK = {'fire_golem_spawn_egg': 'magicblocks:fire_block', 'herfestus_master_spawn_egg': 'magicblocks:herfestus_spawn_egg',
+                     'death_spawn_egg': 'magicblocks:soul_altar'}
+
+
+def _qty(fns):
+    q, loot = '', False
+    for f in fns:
+        n = f.get('function', '').split(':')[-1]
+        c = f.get('count')
+        if n == 'set_count' and c is not None:
+            if isinstance(c, dict):
+                a, b = c.get('min'), c.get('max')
+                q = str(a) if a == b else '%s a %s' % (a, b)
+            else:
+                q = str(c)
+        elif n == 'looting_enchant':
+            loot = True
+    return q + (' (+Pilhagem)' if loot and q else '')
+
+
+def _chance(conds):
+    for c in conds:
+        if 'chance' in c:
+            return '%g%%' % round(c['chance'] * 100, 1)
+    return None
+
+
+def loot_drops(name_):
+    """Drops de uma loot table de entidade: [(item, quantidade, chance)]."""
+    path = os.path.join(LOOT_DIR, name_ + '.json')
+    if not os.path.exists(path):
+        return []
+    out = []
+    for pool in json.load(open(path, encoding='utf-8')).get('pools', []):
+        pc = _chance(pool.get('conditions', []))
+        for e in pool.get('entries', []):
+            if e.get('type') != 'minecraft:item' or 'name' not in e:
+                continue
+            ch = _chance(e.get('conditions', [])) or pc
+            qty = _qty(e.get('functions', []))
+            out.append((e['name'], qty, ch or ('sempre' if not qty.startswith('0') else 'às vezes')))
+    return out
+
+
+def mob_sprite(key, model, layers):
+    """Tira com os ângulos do mob (como a dos sets), guardada em img/mobs/<key>.png."""
+    out = os.path.join(MOBS_DIR, key + '.png')
+    deps = [os.path.join(SITE, f) for f in ('modelos_mobs.json', 'modelos_armadura.json', 'armadura_stand.py')]
+    deps += [os.path.join(MOB_TEX, t) for t, _, _ in layers]
+    if os.path.exists(out) and os.path.getmtime(out) >= max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
+        return 'img/mobs/%s.png' % key
+    if not os.path.exists(deps[0]):
+        return None
+    models = json.load(open(deps[0], encoding='utf-8'))
+    skins = json.load(open(deps[1], encoding='utf-8'))
+    ld = skins['skin']['outer'] if model == 'skin' else models.get(model)
+    if ld is None:
+        return None
+    imgs = [(Image.open(os.path.join(MOB_TEX, t)), tint, glow) for t, tint, glow in layers]
+    old = (armadura_stand.W, armadura_stand.H, armadura_stand.SS)
+    armadura_stand.W, armadura_stand.H, armadura_stand.SS = 240, 320, 3
+    try:
+        frames = armadura_stand.render_entity_frames(ld, imgs, yaws=[-35 + i * 360.0 / SET_FRAMES for i in range(SET_FRAMES)], pitch=8)
+    finally:
+        armadura_stand.W, armadura_stand.H, armadura_stand.SS = old
+    if not frames:
+        return None
+    fw, fh = frames[0].size
+    strip = Image.new('RGBA', (fw * len(frames), fh), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        strip.paste(f, (i * fw, 0))
+    os.makedirs(MOBS_DIR, exist_ok=True)
+    strip.quantize(colors=255, method=Image.FASTOCTREE, dither=Image.NONE).save(out, optimize=True)
+    print('  mob desenhado:', key)
+    return 'img/mobs/%s.png' % key
+
+
+def _mob_icon_id(m):
+    egg = m['egg']
+    return MOB_ICON_FALLBACK.get(egg) or 'magicblocks:' + egg
+
+
+def creatures_page():
+    idx = _entry_index()
+    widx = _where_index()
+    side, cards = '', ''
+    for m in dados_criaturas.CRIATURAS_DADOS:
+        key, nome = m['key'], m['name']
+        entry = idx.get(m['entry']) if m.get('entry') else None
+        desc = m.get('desc') or (_short(entry[2], 430) if entry else '')
+        more = ''
+        if entry:
+            more = '<a class="more" href="%s.html#%s">Ver tudo na wiki &rarr;</a>' % (entry[0], entry[1])
+        elif m.get('link'):
+            more = '<a class="more" href="%s">Ver tudo na wiki &rarr;</a>' % m['link']
+        drops = list(m.get('drops', []))
+        if m.get('loot'):
+            have = {d[0] for d in drops}
+            drops = [d for d in loot_drops(m['loot']) if d[0] not in have] + drops
+        sprite = mob_sprite(key, m['model'], m.get('layers', [])) if m.get('model') else None
+        iid = _mob_icon_id(m)
+        side += '<a href="#%s"><img src="%s" alt="">%s</a>' % (key, icon(iid), html.escape(nome))
+        if sprite:
+            stage = ('<div class="spin" role="img" aria-label="%s girando" style="background-image:url(%s)" data-frames="%d"></div>'
+                     '<span class="spin-hint">arraste para girar</span>') % (html.escape(nome), sprite, SET_FRAMES)
+        else:
+            stage = '<img class="mob-egg" src="%s" alt="%s">' % (icon(iid), html.escape(nome))
+        dcards = ''
+        for item, qty, chance in drops:
+            href = where(item, idx, widx)
+            nm = html.escape(display_name(item))
+            info = ' &middot; '.join(x for x in (html.escape(qty) if qty else '', chance if chance else '') if x)
+            dcards += '<%s class="drop"%s>%s<div><b>%s</b><span>%s</span></div></%s>' % (
+                'a' if href else 'div', ' href="%s"' % href if href else '', slot(item), nm, info, 'a' if href else 'div')
+        cards += ('<section class="mob entry" id="%s" data-name="%s"><div class="mob-top"><div class="mob-stage">%s</div>'
+                  '<div class="mob-info"><h2>%s</h2><div class="mob-box"><h4>Onde aparece</h4><p>%s</p></div>'
+                  '<div class="mob-box"><h4>Sobre</h4><p>%s</p>%s</div></div></div>%s</section>') % (
+            key, html.escape(nome.lower()), stage, html.escape(nome), m.get('spawn', ''), desc, more,
+            '<div class="mob-drops"><h4>Drops</h4><div class="drop-list">%s</div></div>' % dcards if dcards else '')
+    # o restante do conteúdo antigo da página (estruturas, eventos, mecânicas)
+    old = [e for e in CRIATURAS]
+    okeys = entry_keys(old)
+    otitles = [entry_title(i, intro, k != anchor(i)) for k, (i, intro, _) in zip(okeys, old)]
+    side += '<div class="side-sep">Estruturas, eventos e mecânicas</div>' + ''.join(
+        '<a href="#%s"><img src="%s" alt="">%s</a>' % (k, icon(i), html.escape(t)) for k, t, (i, _, _) in zip(okeys, otitles, old))
+    rest = ''
+    for k, t, (item_id, intro, extras) in zip(okeys, otitles, old):
+        rest += ('<article class="entry" id="%s" data-name="%s"><div class="head"><span class="slot big"><img src="%s" alt=""></span>'
+                 '<div><h3>%s</h3><p>%s</p></div></div>%s</article>') % (k, html.escape(t.lower()), icon(item_id), html.escape(t), intro, ''.join(extras))
+    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+            '<div class="side-list">%s</div></aside><main><h1>Criaturas</h1><p class="sub">Cada criatura com o modelo 3D (arraste para girar), '
+            'onde aparece, o que faz e o que solta. Clique num drop para ver como conseguir o item.</p>%s'
+            '<h2 class="sec">Estruturas, eventos e mecânicas</h2>%s</main></div>') % (side, cards, rest)
+    return page('Criaturas', body, 'criaturas')
 
 
 def home():
@@ -1891,7 +2585,8 @@ def write(fname, text):
 
 write('index.html', home())
 for slug, title, sub, entries in PAGES:
-    write(slug + '.html', category_page(slug, title, sub, entries))
+    write(slug + '.html', creatures_page() if slug == 'criaturas' else category_page(slug, title, sub, entries))
+write('sets.html', sets_page())
 write('balanceamento.html', balance_page())
 write('rituais.html', rituals_page())
 write('infusor.html', infuser_page())

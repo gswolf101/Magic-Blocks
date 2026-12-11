@@ -30,3 +30,42 @@
     entries.forEach(function (e) { obs.observe(e); });
   }
 })();
+
+// Armaduras girando na aba Sets: giram sozinhas e dá para arrastar (mouse ou dedo).
+(function () {
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  Array.prototype.forEach.call(document.querySelectorAll('.spin'), function (el) {
+    var n = parseInt(el.getAttribute('data-frames'), 10) || 1, f = 0, dragX = null, startF = 0, pausedUntil = 0, visible = true;
+    function show(i) { f = ((i % n) + n) % n; el.style.backgroundPosition = (n > 1 ? f / (n - 1) * 100 : 0) + '% 0'; }
+    show(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (it) { visible = it[0].isIntersecting; }).observe(el);
+    }
+    if (!calm) setInterval(function () { if (visible && dragX === null && Date.now() > pausedUntil) show(f + 1); }, 110);
+    el.addEventListener('pointerdown', function (e) { dragX = e.clientX; startF = f; el.classList.add('drag'); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', function (e) { if (dragX !== null) show(startF - Math.round((e.clientX - dragX) / 12)); });
+    function end() { dragX = null; el.classList.remove('drag'); pausedUntil = Date.now() + 2500; }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  });
+})();
+
+// Clique num print para ver grande.
+(function () {
+  var imgs = document.querySelectorAll('.prints img');
+  if (!imgs.length) return;
+  var box = document.createElement('div');
+  box.className = 'lightbox';
+  box.innerHTML = '<img alt=""><p></p>';
+  document.body.appendChild(box);
+  function close() { box.classList.remove('on'); }
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  Array.prototype.forEach.call(imgs, function (img) {
+    img.addEventListener('click', function () {
+      box.querySelector('img').src = img.src;
+      box.querySelector('p').textContent = img.alt || '';
+      box.classList.add('on');
+    });
+  });
+})();
