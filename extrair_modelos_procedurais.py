@@ -45,15 +45,36 @@ package net.minecraft.client.renderer;
 import net.minecraft.resources.ResourceLocation;
 public class RenderType { public final ResourceLocation tex; RenderType(ResourceLocation t) { tex = t; }
   public static RenderType m_110458_(ResourceLocation t) { return new RenderType(t); }
+  public static RenderType m_110473_(ResourceLocation t) { return new RenderType(t); }
   public static RenderType m_110431_(ResourceLocation t) { return new RenderType(t); } }''',
-    'net/minecraft/client/renderer/texture/OverlayTexture.java': 'package net.minecraft.client.renderer.texture;\npublic class OverlayTexture { public static final int f_118083_ = 0; }',
+    'net/minecraft/client/renderer/texture/OverlayTexture.java': 'package net.minecraft.client.renderer.texture;\npublic class OverlayTexture { public static final int f_118083_ = 0; public static int m_118090_(float a, boolean b) { return 0; } }',
     'net/minecraft/util/Mth.java': '''
 package net.minecraft.util;
 public class Mth { public static float m_14179_(float d, float a, float b) { return a + d * (b - a); }
   public static float m_14036_(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
+  public static float m_14116_(float a) { return (float) Math.sqrt(a); } public static float m_14189_(float d, float a, float b) { return a + d * (b - a); }
   public static float m_14031_(float a) { return (float) Math.sin(a); } public static float m_14089_(float a) { return (float) Math.cos(a); } }''',
     'net/minecraft/world/item/ItemStack.java': 'package net.minecraft.world.item;\npublic class ItemStack { public static final ItemStack f_41583_ = new ItemStack(); public boolean m_41619_() { return true; } }',
-    'net/minecraft/world/entity/LivingEntity.java': 'package net.minecraft.world.entity;\npublic class LivingEntity { }',
+    'net/minecraft/world/entity/LivingEntity.java': '''
+package net.minecraft.world.entity;
+public class LivingEntity { public int f_19797_, f_20916_, f_20919_; public float f_20884_, f_20883_;
+  public boolean m_20096_() { return true; } public int m_19879_() { return 0; } public net.minecraft.world.phys.Vec3 m_20184_() { return new net.minecraft.world.phys.Vec3(); }
+  public net.minecraft.world.item.ItemStack m_21205_() { return net.minecraft.world.item.ItemStack.f_41583_; } }''',
+    'net/minecraft/world/entity/Mob.java': 'package net.minecraft.world.entity;\npublic class Mob extends LivingEntity { }',
+    'net/minecraft/world/phys/Vec3.java': 'package net.minecraft.world.phys;\npublic class Vec3 { public double f_82479_, f_82480_, f_82481_; }',
+    'net/minecraft/client/renderer/entity/EntityRendererProvider.java': 'package net.minecraft.client.renderer.entity;\npublic class EntityRendererProvider { public static class Context { } }',
+    'net/minecraft/client/renderer/entity/EntityRenderer.java': '''
+package net.minecraft.client.renderer.entity;
+import com.mojang.blaze3d.vertex.PoseStack; import net.minecraft.client.renderer.MultiBufferSource;
+public class EntityRenderer<T> { protected float f_114477_; public EntityRenderer(EntityRendererProvider.Context c) { }
+  public void m_7392_(T e, float y, float p, PoseStack ps, MultiBufferSource b, int l) { } }''',
+    'com/magicblocks/slime/BlueSlimeEntity.java': '''
+package com.magicblocks.slime;
+public class BlueSlimeEntity extends net.minecraft.world.entity.Mob { public int landTick = -1000; public int state() { return 0; } public int stateAge() { return 0; } }''',
+    'com/magicblocks/slime/SlimeKingEntity.java': '''
+package com.magicblocks.slime;
+public class SlimeKingEntity extends net.minecraft.world.entity.Mob { public int landTick = -1000; public int state() { return 0; } public int stateAge() { return 0; }
+  public float growScale(float p) { return 1f; } public boolean enraged() { return false; } public boolean growing() { return false; } }''',
     'com/mojang/blaze3d/vertex/VertexConsumer.java': '''
 package com.mojang.blaze3d.vertex;
 import org.joml.*;
@@ -61,6 +82,7 @@ public interface VertexConsumer {
   VertexConsumer m_252986_(Matrix4f m, float x, float y, float z);
   VertexConsumer m_6122_(int r, int g, int b, int a);
   VertexConsumer m_7421_(float u, float v);
+  VertexConsumer m_85950_(float r, float g, float b, float a);
   VertexConsumer m_86008_(int o);
   VertexConsumer m_85969_(int l);
   VertexConsumer m_252939_(Matrix3f n, float x, float y, float z);
@@ -77,6 +99,7 @@ public class PoseStack {
   static double[] mul(double[] a, double[] b) { double[] r = new double[16];
     for (int c = 0; c < 4; c++) for (int rr = 0; rr < 4; rr++) { double s = 0; for (int k = 0; k < 4; k++) s += a[k*4+rr] * b[c*4+k]; r[c*4+rr] = s; } return r; }
   void apply(double[] t) { double[] cur = st.pop(); st.push(mul(cur, t)); }
+  public void m_85837_(double x, double y, double z) { m_252880_((float) x, (float) y, (float) z); }
   public void m_85836_() { st.push(st.peek().clone()); }
   public void m_85849_() { st.pop(); }
   public void m_252880_(float x, float y, float z) { double[] t = new Matrix4f().m; t[12]=x; t[13]=y; t[14]=z; apply(t); }
@@ -101,6 +124,7 @@ public class Capture implements MultiBufferSource {
     public VertexConsumer m_252986_(Matrix4f m, float px, float py, float pz) { double[] a = m.m;
       x = a[0]*px + a[4]*py + a[8]*pz + a[12]; y = a[1]*px + a[5]*py + a[9]*pz + a[13]; z = a[2]*px + a[6]*py + a[10]*pz + a[14]; return this; }
     public VertexConsumer m_6122_(int r, int g, int b, int a) { this.r = r; this.g = g; this.b = b; return this; }
+    public VertexConsumer m_85950_(float r, float g, float b, float a) { this.r = (int) (r * 255); this.g = (int) (g * 255); this.b = (int) (b * 255); return this; }
     public VertexConsumer m_7421_(float u, float w) { this.u = u; this.w = w; return this; }
     public VertexConsumer m_86008_(int o) { return this; }
     public VertexConsumer m_85969_(int l) { return this; }
@@ -138,6 +162,10 @@ PROC = {
 BOXES = {
     'MimicRenderer': ['MimicRenderer', 'm_5478_', 'dummy', 'm_7392_', 'renderMimic', 'pose'],
 }
+ENTITY_RENDERERS = {'BlueSlimeRenderer': ['SkinBox']}
+for k, ent in (('blue_slime', 'BlueSlimeEntity'), ('slime_king', 'SlimeKingEntity')):
+    PROC[k] = ('BlueSlimeRenderer', 'BlueSlimeRenderer<net.minecraft.world.entity.Mob> r = new BlueSlimeRenderer<>(null); com.magicblocks.slime.%s e = new com.magicblocks.slime.%s();' % (ent, ent),
+               'r.m_7392_(e, 0f, 0f, new PoseStack(), c, 15728880);')
 MIMIC_POSE = ('float[] arr = new float[16]; arr[0]=20; arr[1]=12; arr[3]=-8; arr[5]=0.08f; arr[6]=-12; arr[7]=-12; arr[8]=10; arr[9]=10; arr[10]=-20; arr[11]=-20;')
 BOXES['OrkRenderer'] = ['OrkRenderer', 'm_5478_', 'pose', 'm_6512_']
 ORK_POSE = ('float[] arr = new float[15]; arr[1]=-10; arr[2]=8; arr[3]=-6; arr[4]=6; arr[5]=6; arr[6]=10; arr[7]=10; arr[8]=18; arr[9]=18;')
@@ -180,6 +208,12 @@ def ork_draw(src):
 def prepare(cls):
     """Copia a classe do mod sem o que depende do jogo inteiro (itens na mão, primeira pessoa)."""
     src = open(os.path.join(CLIENT, cls + '.java'), encoding='utf-8').read()
+    if cls in ENTITY_RENDERERS:
+        src = re.sub(r'^@EventBusSubscriber\((?:.|\n)*?^\)\s*$', '', src, flags=re.M)
+        src = re.sub(r'^import (net\.minecraft\.world\.entity\.EntityType|net\.minecraftforge|com\.magicblocks\.slime\.ModSlimes).*$', '', src, flags=re.M)
+        src = re.sub(r'^   @SubscribeEvent\s*$', '', src, flags=re.M)
+        a = src.index('   public static void registerSlimeRenderers(')
+        return src[:a] + src[block_end(src, src.index('{', a)) + 1:]
     if cls in BOXES:
         src = re.sub(r'^import (?!(com\.mojang|org\.joml|java\.util|net\.minecraft\.(util\.Mth|resources|client\.renderer\.(MultiBufferSource|RenderType|texture)))).*$', '', src, flags=re.M)
         src = re.sub(r'\bextends EntityRenderer<\w+>', '', src)
@@ -220,13 +254,21 @@ def main():
         for key, (cls, setup, call) in PROC.items():
             d = os.path.join(tmp, key, 'src'); os.makedirs(os.path.join(d, 'com/magicblocks/client'))
             cp = os.path.join(d, 'com/magicblocks/client', cls + '.java')
+            extra = []
+            for ex in ENTITY_RENDERERS.get(cls, []):
+                ep = os.path.join(d, 'com/magicblocks/client', ex + '.java')
+                t = open(os.path.join(CLIENT, ex + '.java'), encoding='utf-8').read()
+                a = t.index('   static int overlay(')
+                t = t[:a] + t[block_end(t, t.index('{', a)) + 1:]
+                t = re.sub(r'^import net\.minecraft\.world\.entity\.LivingEntity;\s*$', '', t, flags=re.M)
+                open(ep, 'w', encoding='utf-8').write(t); extra.append(ep)
             open(cp, 'w', encoding='utf-8').write(prepare(cls))
             open(os.path.join(d, 'Dump.java'), 'w', encoding='utf-8').write(
                 'import com.mojang.blaze3d.vertex.*; import com.magicblocks.client.*;\n'
                 'public class Dump { public static void main(String[] a) { Capture c = new Capture(); %s %s\n'
                 'System.out.println("[" + String.join(",", c.quads) + "]"); } }' % (setup, call))
             out = os.path.join(tmp, key, 'out')
-            r = subprocess.run(['javac', '-nowarn', '-d', out] + files + [cp, os.path.join(d, 'Dump.java')], capture_output=True, text=True)
+            r = subprocess.run(['javac', '-nowarn', '-d', out] + files + [cp] + extra + [os.path.join(d, 'Dump.java')], capture_output=True, text=True)
             if r.returncode:
                 failed.append((key, '\n'.join(r.stderr.strip().splitlines()[:6]))); continue
             r = subprocess.run(['java', '-cp', out, 'Dump'], capture_output=True, text=True)

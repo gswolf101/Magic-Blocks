@@ -163,11 +163,18 @@ def render_frames(models, model_key, layers, stand=None, yaws=(-30,), pitch=12):
     return [_raster(quads, R, k, ox, oy) for R in rots]
 
 
+TRANSLUCENT = False     # True: texels semitransparentes (alpha < 250) são misturados por cima, de trás pra frente
+
+
 def _raster(quads, R, k, ox, oy):
     Ws, Hs = W * SS, H * SS
     zb = np.full((Hs, Ws), np.inf)
     col = np.zeros((Hs, Ws, 4), np.float32)
-    for cs, uvc, tex, shade, order in quads:
+    passes = [(q, False) for q in quads]
+    if TRANSLUCENT:
+        far = sorted(quads, key=lambda q: -float((-(R @ q[0].T).T[:, 2]).mean()))
+        passes += [(q, True) for q in far]
+    for (cs, uvc, tex, shade, order), blend in passes:
         v = (R @ cs.T).T
         sx = Ws / 2 + (v[:, 0] - ox) * k
         sy = Hs / 2 - (v[:, 1] - oy) * k
@@ -196,13 +203,22 @@ def _raster(quads, R, k, ox, oy):
         iv = np.clip(np.floor(w).astype(int), 0, th - 1)
         px = tex[iv, iu]
         m &= px[..., 3] > 25
+        if TRANSLUCENT:
+            m &= (px[..., 3] < 250) if blend else (px[..., 3] >= 250)
         zs = zb[y0:y1 + 1, x0:x1 + 1]
         m &= zz < zs
         if not m.any():
             continue
-        zs[m] = zz[m]
         cc = px.copy()
         cc[..., :3] *= shade
+        if blend:
+            al = (cc[..., 3:4] / 255.0)[m]
+            dst = col[y0:y1 + 1, x0:x1 + 1]
+            empty = dst[m, 3:4] == 0
+            dst[m, :3] = np.where(empty, cc[m, :3], dst[m, :3] * (1 - al) + cc[m, :3] * al)
+            dst[m, 3] = np.maximum(dst[m, 3], cc[m, 3])
+            continue
+        zs[m] = zz[m]
         cc[..., 3] = 255
         col[y0:y1 + 1, x0:x1 + 1][m] = cc[m]
     img = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), 'RGBA')
