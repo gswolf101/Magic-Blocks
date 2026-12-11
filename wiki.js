@@ -69,3 +69,41 @@
     });
   });
 })();
+
+// Lupa flutuante: fica no canto superior esquerdo, acompanha a rolagem e abre a busca da página.
+(function () {
+  var main = document.getElementById('busca');
+  if (!main) return;
+  var btn = document.createElement('button');
+  btn.className = 'fab-search';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Buscar nesta página');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><line x1="15" y1="15" x2="21" y2="21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>';
+  var bar = document.createElement('div');
+  bar.className = 'fab-bar';
+  bar.innerHTML = '<input type="search" placeholder="Buscar nesta página..." aria-label="Buscar nesta página"><span class="fab-count"></span>';
+  document.body.appendChild(btn);
+  document.body.appendChild(bar);
+  var inp = bar.querySelector('input'), count = bar.querySelector('.fab-count');
+  function visible() {
+    return Array.prototype.filter.call(document.querySelectorAll('.entry'), function (e) { return e.style.display !== 'none'; });
+  }
+  function open() { bar.classList.add('on'); btn.classList.add('on'); inp.value = main.value; inp.focus(); inp.select(); }
+  function close() { bar.classList.remove('on'); btn.classList.remove('on'); }
+  btn.addEventListener('click', function () { bar.classList.contains('on') ? close() : open(); });
+  inp.addEventListener('input', function () {
+    main.value = inp.value;
+    main.dispatchEvent(new Event('input'));
+    var n = visible().length;
+    count.textContent = inp.value.trim() ? n + (n === 1 ? ' resultado' : ' resultados') : '';
+  });
+  inp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var v = visible()[0];
+      if (v) { v.scrollIntoView({ behavior: 'smooth', block: 'start' }); close(); }
+    } else if (e.key === 'Escape') { close(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); open(); }
+  });
+})();

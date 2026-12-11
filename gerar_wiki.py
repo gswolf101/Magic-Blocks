@@ -1798,16 +1798,25 @@ def topbar(active):
             '<nav class="tabs">%s</nav><a class="btn small" href="%s" target="_blank" rel="noopener">&#10084; Apoiar</a></header>') % (tabs, SUPPORT)
 
 
+def _asset_version():
+    """Versão (hash) do CSS e do JS: muda o endereço quando eles mudam, para o navegador não usar cópia antiga."""
+    import hashlib
+    h = hashlib.md5()
+    for f in ('style.css', 'wiki.js'):
+        h.update(open(os.path.join(SITE, f), 'rb').read())
+    return h.hexdigest()[:8]
+
+
 def page(title, body, active=''):
     return ('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             '<title>%s — Magic &amp; Blocks Wiki</title><link rel="icon" href="img/logo.png">'
             '<link rel="preconnect" href="https://fonts.googleapis.com">'
             '<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">'
-            '<link rel="stylesheet" href="style.css"></head><body>%s%s'
+            '<link rel="stylesheet" href="style.css?v=' + _asset_version() + '"></head><body>%s%s'
             '<footer>Magic &amp; Blocks — mod para Minecraft 1.20.1 (Forge). Minecraft é marca da Mojang; este mod não é oficial. '
             '<a href="%s" target="_blank" rel="noopener">Apoie o mod</a>.</footer>'
-            '<script src="wiki.js"></script></body></html>') % (html.escape(title), topbar(active), body, SUPPORT)
+            '<script src="wiki.js?v=' + _asset_version() + '"></script></body></html>') % (html.escape(title), topbar(active), body, SUPPORT)
 
 
 def entry_keys(entries):

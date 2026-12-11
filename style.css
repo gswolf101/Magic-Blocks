@@ -236,3 +236,15 @@ a.drop:hover { border-color: var(--gold); }
 .drop b { font-size: 14px; }
 .drop span { font-size: 13px; color: var(--soft); }
 @media (max-width: 760px) { .mob-top { grid-template-columns: 1fr; } .mob-stage { border-right: 0; border-bottom: 1px solid var(--line); } }
+
+/* ===== lupa flutuante de busca ===== */
+.fab-search { position: fixed; top: 78px; left: 14px; z-index: 40; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--gold);
+  background: var(--panel); color: var(--gold); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+  transition: transform .1s ease, background .1s ease; }
+.fab-search:hover, .fab-search.on { background: var(--gold); color: #1a1204; transform: scale(1.06); }
+.fab-bar { position: fixed; top: 78px; left: 68px; z-index: 40; display: none; align-items: center; gap: 10px; background: var(--panel);
+  border: 2px solid var(--gold); border-radius: 999px; padding: 4px 16px 4px 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+  width: min(420px, calc(100vw - 90px)); }
+.fab-bar.on { display: flex; }
+.fab-bar input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; padding: 9px 10px; }
+.fab-count { font-size: 13px; color: var(--soft); white-space: nowrap; }
