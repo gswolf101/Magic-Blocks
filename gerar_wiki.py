@@ -2258,7 +2258,7 @@ SETS = [
      'magicblocks:mage_robe', ['mage_shield', 'mage_cloth']),
     ('lobo', 'Lobo', 'wolf', 'wolf', 0x8C8C94, ['wolf_helmet', 'wolf_chestplate', 'wolf_leggings', 'wolf_boots'], (3, 6, 5, 2), 1, 0,
      'magicblocks:wolf_helmet', ['werewolf_glove', 'wolf_pelt']),
-    ('elemental', 'Elemental e Instável', 'elemental_none', 'vanilla', None,
+    ('elemental', 'Elemental e Instável', 'elemental_mage_none', 'mage', None,
      ['elemental_helmet', 'elemental_chestplate', 'elemental_leggings', 'elemental_boots'], (3, 8, 6, 3), 2.5, 0.05,
      'magicblocks:elemental_chestplate', ['elemental_shield', 'unstable_sword', 'unstable_pickaxe', 'unstable_dagger', 'unstable_spear',
                                           'unstable_gauntlet', 'unstable_whip', 'unstable_bow', 'unstable_pistol', 'elemental_shotgun']),
@@ -2492,22 +2492,28 @@ def loot_drops(name_):
 def mob_sprite(key, model, layers):
     """Tira com os ângulos do mob (como a dos sets), guardada em img/mobs/<key>.png."""
     out = os.path.join(MOBS_DIR, key + '.png')
-    deps = [os.path.join(SITE, f) for f in ('modelos_mobs.json', 'modelos_armadura.json', 'armadura_stand.py')]
+    deps = [os.path.join(SITE, f) for f in ('modelos_mobs.json', 'modelos_armadura.json', 'armadura_stand.py', 'modelos_procedurais.json')]
     deps += [os.path.join(MOB_TEX, t) for t, _, _ in layers]
     if os.path.exists(out) and os.path.getmtime(out) >= max(os.path.getmtime(d) for d in deps if os.path.exists(d)):
         return 'img/mobs/%s.png' % key
     if not os.path.exists(deps[0]):
         return None
-    models = json.load(open(deps[0], encoding='utf-8'))
-    skins = json.load(open(deps[1], encoding='utf-8'))
-    ld = skins['skin']['outer'] if model == 'skin' else models.get(model)
-    if ld is None:
-        return None
-    imgs = [(Image.open(os.path.join(MOB_TEX, t)), tint, glow) for t, tint, glow in layers]
+    yaws = [-35 + i * 360.0 / SET_FRAMES for i in range(SET_FRAMES)]
     old = (armadura_stand.W, armadura_stand.H, armadura_stand.SS)
     armadura_stand.W, armadura_stand.H, armadura_stand.SS = 240, 320, 3
     try:
-        frames = armadura_stand.render_entity_frames(ld, imgs, yaws=[-35 + i * 360.0 / SET_FRAMES for i in range(SET_FRAMES)], pitch=8)
+        if model.startswith('proc:'):     # mob desenhado por código no jogo: quads capturados
+            procs = json.load(open(os.path.join(SITE, 'modelos_procedurais.json'), encoding='utf-8'))
+            texs = {'textures/entity/' + t: Image.open(os.path.join(MOB_TEX, t)) for t, _, _ in layers}
+            frames = armadura_stand.render_captured_frames(procs[model[5:]], texs, yaws=yaws, pitch=8)
+        else:
+            models = json.load(open(deps[0], encoding='utf-8'))
+            skins = json.load(open(deps[1], encoding='utf-8'))
+            ld = skins['skin']['outer'] if model == 'skin' else models.get(model)
+            if ld is None:
+                return None
+            imgs = [(Image.open(os.path.join(MOB_TEX, t)), tint, glow) for t, tint, glow in layers]
+            frames = armadura_stand.render_entity_frames(ld, imgs, yaws=yaws, pitch=8)
     finally:
         armadura_stand.W, armadura_stand.H, armadura_stand.SS = old
     if not frames:

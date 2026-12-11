@@ -250,3 +250,27 @@ a.drop:hover { border-color: var(--gold); }
 .fab-count { font-size: 13px; color: var(--soft); white-space: nowrap; }
 .sec.first { margin-top: 8px; }
 .side-sep.first { margin-top: 2px; padding-top: 0; border-top: 0; }
+
+/* ===== Celular ===== */
+html, body { overflow-x: hidden; }
+img, video { max-width: 100%; }
+table { display: block; max-width: 100%; overflow-x: auto; }
+pre, code { overflow-x: auto; max-width: 100%; word-break: break-word; }
+.top { overflow-x: auto; scrollbar-width: none; }
+.top::-webkit-scrollbar { display: none; }
+.top a, .tabs a, .top nav a { white-space: nowrap; }
+@media (max-width: 860px) {
+  .side-list { max-height: 150px; }
+  .layout { padding-left: 14px; padding-right: 14px; gap: 16px; }
+}
+@media (max-width: 560px) {
+  .top { padding: 0 12px; gap: 12px; height: 56px; }
+  .layout { padding-left: 10px; padding-right: 10px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 20px; }
+  .entry, .set, .mob { padding-left: 12px; padding-right: 12px; }
+  .set-stand img, .mob-stage img, .spin { max-width: 100%; height: auto; }
+  .grid, .cards { grid-template-columns: 1fr !important; }
+  .fab-search, .fab-bar { max-width: calc(100vw - 20px); }
+}
+@media (max-width: 860px) { .side input { padding-left: 58px; } }

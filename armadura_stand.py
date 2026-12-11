@@ -238,3 +238,45 @@ def render_entity_frames(layer_def, layers, yaws=(-30,), pitch=10, stand=None, p
     Ws, Hs = W * SS, H * SS
     k = min(Ws * 0.9 / (maxx - minx), Hs * 0.94 / (maxy - miny))
     return [_raster(quads, R, k, (minx + maxx) / 2, (miny + maxy) / 2) for R in rots]
+
+
+def render_captured_frames(captured, textures, yaws=(-30,), pitch=10):
+    """Mob desenhado por código: `captured` = quads capturados (posição em 1/16 de bloco, y para cima, uv 0..1, cor).
+    textures: caminho da textura (como no jogo) -> imagem."""
+    cache = {}
+    quads = []
+    for q in captured:
+        img = textures.get(q['tex'])
+        if img is None:
+            continue
+        v = np.array([p[:3] for p in q['v']], float) * 16.0
+        r, g, b = q['v'][0][5:8]
+        key = (q['tex'], int(r), int(g), int(b))
+        if key not in cache:
+            cache[key] = _tex(img, (int(r) << 16) | (int(g) << 8) | int(b))
+        t = cache[key]
+        th, tw = t.shape[0], t.shape[1]
+        uvc = [(p[3] * tw, p[4] * th) for p in q['v']]
+        n = np.cross(v[1] - v[0], v[3] - v[0])
+        ln = np.linalg.norm(n)
+        if ln < 1e-9:
+            continue
+        n = n / ln
+        shade = 1.0 if n[1] > 0.7 else 0.5 if n[1] < -0.7 else (0.6 if abs(n[0]) > abs(n[2]) else 0.8)
+        if q['v'][0][3] < 0.01 and q['v'][0][4] < 0.01:     # quads "brilhantes" (olhos): sem sombra
+            shade = 1.0
+        quads.append((v, uvc, t, shade, 0))
+    if not quads:
+        return None
+    rots = []
+    c, s_ = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    Rx = np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]])
+    for yaw in yaws:
+        c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        rots.append(Rx @ np.array([[c, 0, s_], [0, 1, 0], [-s_, 0, c]]))
+    allpts = np.concatenate([q[0] for q in quads])
+    proj = np.concatenate([(R @ allpts.T).T for R in rots])
+    minx, maxx, miny, maxy = proj[:, 0].min(), proj[:, 0].max(), proj[:, 1].min(), proj[:, 1].max()
+    Ws, Hs = W * SS, H * SS
+    k = min(Ws * 0.9 / (maxx - minx), Hs * 0.94 / (maxy - miny))
+    return [_raster(quads, R, k, (minx + maxx) / 2, (miny + maxy) / 2) for R in rots]
