@@ -64,7 +64,7 @@ CRIATURAS_DADOS = [
     dict(key='ronin', name='Ronin', egg='ronin_spawn_egg', model='ronin', layers=[('ronin.png', None, False), ('ronin_eyes.png', None, True)],
          entry=M + 'ronin_spawn_egg', spawn='No <b>Dojo do Ronin</b>, nos bosques de cerejeira. Só luta quando você aceita o desafio.',
          drops=[(M + 'ronin_hat', '1', 'ao vencer o 3º desafio')]),
-    dict(key='mimico', name='Mímico', egg='mimic_spawn_egg', model=None, entry=M + 'mimic_spawn_egg', loot='mimic',
+    dict(key='mimico', name='Mímico', egg='mimic_spawn_egg', model='proc:mimic', layers=[], entry=M + 'mimic_spawn_egg', loot='mimic',
          spawn='Qualquer bioma da Superfície, <b>disfarçado de outra criatura</b> do mod.'),
     dict(key='slime-azul', name='Slime Azul', egg='blue_slime_spawn_egg', model=None, entry=M + 'blue_slime_spawn_egg', loot='blue_slime',
          spawn='Pântanos, manguezais, cavernas exuberantes e planícies.'),

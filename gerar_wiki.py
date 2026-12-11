@@ -2505,6 +2505,7 @@ def mob_sprite(key, model, layers):
         if model.startswith('proc:'):     # mob desenhado por código no jogo: quads capturados
             procs = json.load(open(os.path.join(SITE, 'modelos_procedurais.json'), encoding='utf-8'))
             texs = {'textures/entity/' + t: Image.open(os.path.join(MOB_TEX, t)) for t, _, _ in layers}
+            texs['textures/misc/white.png'] = Image.new('RGBA', (4, 4), (255, 255, 255, 255))
             frames = armadura_stand.render_captured_frames(procs[model[5:]], texs, yaws=yaws, pitch=8)
         else:
             models = json.load(open(deps[0], encoding='utf-8'))

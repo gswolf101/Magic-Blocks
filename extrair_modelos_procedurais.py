@@ -50,6 +50,7 @@ public class RenderType { public final ResourceLocation tex; RenderType(Resource
     'net/minecraft/util/Mth.java': '''
 package net.minecraft.util;
 public class Mth { public static float m_14179_(float d, float a, float b) { return a + d * (b - a); }
+  public static float m_14036_(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
   public static float m_14031_(float a) { return (float) Math.sin(a); } public static float m_14089_(float a) { return (float) Math.cos(a); } }''',
     'net/minecraft/world/item/ItemStack.java': 'package net.minecraft.world.item;\npublic class ItemStack { public static final ItemStack f_41583_ = new ItemStack(); public boolean m_41619_() { return true; } }',
     'net/minecraft/world/entity/LivingEntity.java': 'package net.minecraft.world.entity;\npublic class LivingEntity { }',
@@ -112,13 +113,33 @@ public class Capture implements MultiBufferSource {
 }''',
 }
 
-# mobs: chave -> (classe, código que desenha; usa `p` (a Pose) e `c` (Capture))
+def solar_stub():
+    """SolarGearRenderer.box/face reais (cubos coloridos), sem o resto da classe."""
+    src = open(os.path.join(CLIENT, 'SolarGearRenderer.java'), encoding='utf-8').read()
+    out = []
+    for sig in ('public static void box(', 'private static void face('):
+        a = src.index(sig)
+        out.append(src[a:block_end(src, src.index('{', a)) + 1])
+    return ('package com.magicblocks.client;\nimport com.mojang.blaze3d.vertex.*; import net.minecraft.resources.ResourceLocation;\n'
+            'import net.minecraft.client.renderer.texture.OverlayTexture; import org.joml.*;\n'
+            'public class SolarGearRenderer { public static final ResourceLocation WHITE = new ResourceLocation("minecraft", "textures/misc/white.png");\n'
+            + '\n'.join(out) + '\n}')
+
+
+# mobs: chave ->  (classe, código que desenha; usa `p` (a Pose) e `c` (Capture))
 PROC = {
     'werewolf': ('WerewolfModel', 'WerewolfModel.Pose p = new WerewolfModel.Pose();',
                  'WerewolfModel.render(new PoseStack(), c, 15728880, p);'),
     'alpha_werewolf': ('WerewolfModel', 'WerewolfModel.Pose p = new WerewolfModel.Pose(); p.alpha = true;',
                        'WerewolfModel.render(new PoseStack(), c, 15728880, p);'),
 }
+
+# renderers de caixas: classe -> métodos de jogo a remover (sobra só o desenho, o `model`)
+BOXES = {
+    'MimicRenderer': ['MimicRenderer', 'm_5478_', 'dummy', 'm_7392_', 'renderMimic', 'pose'],
+}
+MIMIC_POSE = ('float[] arr = new float[16]; arr[0]=20; arr[1]=12; arr[3]=-8; arr[5]=0.08f; arr[6]=-12; arr[7]=-12; arr[8]=10; arr[9]=10; arr[10]=-20; arr[11]=-20;')
+PROC['mimic'] = ('MimicRenderer', 'MimicRenderer m = new MimicRenderer(); ' + MIMIC_POSE, 'm.draw(new PoseStack(), c, arr, 0f);')
 
 
 def block_end(src, i):
@@ -141,6 +162,19 @@ def block_end(src, i):
 def prepare(cls):
     """Copia a classe do mod sem o que depende do jogo inteiro (itens na mão, primeira pessoa)."""
     src = open(os.path.join(CLIENT, cls + '.java'), encoding='utf-8').read()
+    if cls in BOXES:
+        src = re.sub(r'^import (?!(com\.mojang|org\.joml|java\.util|net\.minecraft\.(util\.Mth|resources|client\.renderer\.(MultiBufferSource|RenderType|texture)))).*$', '', src, flags=re.M)
+        src = re.sub(r'\bextends EntityRenderer<\w+>', '', src)
+        src = re.sub(r'^.*\bDUMMIES\b.*$', '', src, count=1, flags=re.M)
+        for name in BOXES[cls]:
+            m = re.search(r'\n   (?:public |private )[^\n;{=]*\b%s\(' % name, src)
+            if m:
+                a = m.start()
+                src = src[:a] + src[block_end(src, src.index('{', a)) + 1:]
+        src = src.rstrip()[:-1] + (
+            '\n public void draw(PoseStack ps, MultiBufferSource b, float[] c, float age) { this.ps = ps; '
+            'this.vc = b.m_6299_(RenderType.m_110458_(SolarGearRenderer.WHITE)); this.light = 15728880; model(c, age); }\n}')
+        return src
     for sig in ('private static void held(', 'public static void firstPersonArm('):
         a = src.find(sig)
         if a >= 0:
@@ -158,6 +192,8 @@ def main():
         for rel, code in STUBS.items():
             p = os.path.join(tmp, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, 'w', encoding='utf-8').write(code); files.append(p)
+        p = os.path.join(tmp, 'com/magicblocks/client/SolarGearRenderer.java'); os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'w', encoding='utf-8').write(solar_stub()); files.append(p)
         data, failed = {}, []
         for key, (cls, setup, call) in PROC.items():
             d = os.path.join(tmp, key, 'src'); os.makedirs(os.path.join(d, 'com/magicblocks/client'))
