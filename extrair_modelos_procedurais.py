@@ -139,6 +139,9 @@ BOXES = {
     'MimicRenderer': ['MimicRenderer', 'm_5478_', 'dummy', 'm_7392_', 'renderMimic', 'pose'],
 }
 MIMIC_POSE = ('float[] arr = new float[16]; arr[0]=20; arr[1]=12; arr[3]=-8; arr[5]=0.08f; arr[6]=-12; arr[7]=-12; arr[8]=10; arr[9]=10; arr[10]=-20; arr[11]=-20;')
+BOXES['OrkRenderer'] = ['OrkRenderer', 'm_5478_', 'pose', 'm_6512_']
+ORK_POSE = ('float[] arr = new float[15]; arr[1]=-10; arr[2]=8; arr[3]=-6; arr[4]=6; arr[5]=6; arr[6]=10; arr[7]=10; arr[8]=18; arr[9]=18;')
+PROC['ork'] = ('OrkRenderer', 'OrkRenderer m = new OrkRenderer(); ' + ORK_POSE, 'm.draw(new PoseStack(), c, 15728880, arr, 0f);')
 PROC['mimic'] = ('MimicRenderer', 'MimicRenderer m = new MimicRenderer(); ' + MIMIC_POSE, 'm.draw(new PoseStack(), c, arr, 0f);')
 
 
@@ -159,6 +162,21 @@ def block_end(src, i):
     raise ValueError('chave sem par')
 
 
+def ork_draw(src):
+    """Transforma o m_7392_ do Ork em draw(): sem entidade, item na mão, pedra, vida e animação (pose de descanso)."""
+    a = src.index('   public void m_7392_(')
+    b = block_end(src, src.index('{', a))
+    body = src[src.index('{', a) + 1:b]
+    for start in ('if (side > 0 && !e.m_21205_()', 'if (e.holdingBoulder(', 'if (e.f_20919_ > 0)'):
+        i = body.index(start); j = block_end(body, body.index('{', i))
+        body = body[:i] + body[j + 1:]
+    body = re.sub(r'^\s*this\.hurt = .*$|^\s*float age = .*$|^\s*float\[\] c = this\.pose.*$|^\s*super\.m_7392_.*$', '', body, flags=re.M)
+    body = body.replace('this.light = packedLight;', 'this.light = packedLight; this.hurt = 0f;')
+    body = re.sub(r'180\.0F - Mth\.m_14189_\([^)]*\)', '180.0F', body)
+    new = ('   public void draw(PoseStack pose, MultiBufferSource buffer, int packedLight, float[] c, float age) {' + body + '}')
+    return src[:a] + new + src[b + 1:]
+
+
 def prepare(cls):
     """Copia a classe do mod sem o que depende do jogo inteiro (itens na mão, primeira pessoa)."""
     src = open(os.path.join(CLIENT, cls + '.java'), encoding='utf-8').read()
@@ -166,11 +184,15 @@ def prepare(cls):
         src = re.sub(r'^import (?!(com\.mojang|org\.joml|java\.util|net\.minecraft\.(util\.Mth|resources|client\.renderer\.(MultiBufferSource|RenderType|texture)))).*$', '', src, flags=re.M)
         src = re.sub(r'\bextends EntityRenderer<\w+>', '', src)
         src = re.sub(r'^.*\bDUMMIES\b.*$', '', src, count=1, flags=re.M)
+        if cls == 'OrkRenderer':
+            src = ork_draw(src)
         for name in BOXES[cls]:
-            m = re.search(r'\n   (?:public |private )[^\n;{=]*\b%s\(' % name, src)
+            m = re.search(r'\n   (?:public |private |protected )[^\n;{=]*\b%s\(' % name, src)
             if m:
                 a = m.start()
                 src = src[:a] + src[block_end(src, src.index('{', a)) + 1:]
+        if cls == 'OrkRenderer':
+            return src
         src = src.rstrip()[:-1] + (
             '\n public void draw(PoseStack ps, MultiBufferSource b, float[] c, float age) { this.ps = ps; '
             'this.vc = b.m_6299_(RenderType.m_110458_(SolarGearRenderer.WHITE)); this.light = 15728880; model(c, age); }\n}')

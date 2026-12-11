@@ -59,7 +59,7 @@ CRIATURAS_DADOS = [
     dict(key='rei-goblin', name='Rei Goblin (chefe)', egg='goblin_king_spawn_egg', model='goblin_king', layers=[('goblin/goblin_king.png', None, False)],
          entry=M + 'goblin_king_spawn_egg', spawn='No <b>Salão do Rei</b>, a casa grande no meio de toda Aldeia Goblin, num trono de ouro.',
          drops=[(M + 'goblin_crown', '1', 'ao concluir a missão dos Ossos de Ork (uma vez)')]),
-    dict(key='ork', name='Ork', egg='ork_spawn_egg', model=None, entry=M + 'ork_spawn_egg', loot='ork',
+    dict(key='ork', name='Ork', egg='ork_spawn_egg', model='proc:ork', layers=[('ork_detail.png', None, False)], entry=M + 'ork_spawn_egg', loot='ork',
          spawn='Florestas, planícies, savanas e taigas, de dia e de noite (raro).'),
     dict(key='ronin', name='Ronin', egg='ronin_spawn_egg', model='ronin', layers=[('ronin.png', None, False), ('ronin_eyes.png', None, True)],
          entry=M + 'ronin_spawn_egg', spawn='No <b>Dojo do Ronin</b>, nos bosques de cerejeira. Só luta quando você aceita o desafio.',
