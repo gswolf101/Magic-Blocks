@@ -269,7 +269,7 @@ pre, code { overflow-x: auto; max-width: 100%; word-break: break-word; }
   h1 { font-size: 26px; }
   h2 { font-size: 20px; }
   .entry, .set, .mob { padding-left: 12px; padding-right: 12px; }
-  .set-stand img, .mob-stage img, .spin { max-width: 100%; height: auto; }
+  .set-stand img, .mob-stage img { max-width: 100%; height: auto; }
   .grid, .cards { grid-template-columns: 1fr !important; }
   .fab-search, .fab-bar { max-width: calc(100vw - 20px); }
 }
