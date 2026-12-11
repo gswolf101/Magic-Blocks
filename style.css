@@ -256,7 +256,7 @@ html, body { overflow-x: hidden; }
 img, video { max-width: 100%; }
 table { display: block; max-width: 100%; overflow-x: auto; }
 pre, code { overflow-x: auto; max-width: 100%; word-break: break-word; }
-.top { overflow-x: auto; scrollbar-width: none; }
+
 .top::-webkit-scrollbar { display: none; }
 .top a, .tabs a, .top nav a { white-space: nowrap; }
 @media (max-width: 860px) {
@@ -274,3 +274,21 @@ pre, code { overflow-x: auto; max-width: 100%; word-break: break-word; }
   .fab-search, .fab-bar { max-width: calc(100vw - 20px); }
 }
 @media (max-width: 860px) { .side input { padding-left: 58px; } }
+
+/* ===== Celular: menu em linhas, sem rolagem escondida ===== */
+@media (max-width: 860px) {
+  .top { position: static; overflow: visible; flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px 12px; }
+  .brand { flex: 1; }
+  .top .btn { display: inline-flex; }
+  .tabs { order: 3; flex: 0 0 100%; flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .tabs a { font-size: 13px; padding: 6px 10px; background: var(--card); }
+  .tabs a.on { background: linear-gradient(180deg, var(--gold), var(--gold2)); }
+}
+@media (max-width: 860px) {
+  .side input { display: none; }          /* a busca abre pela lupa */
+  .side { padding-top: 10px; }
+}
+@media (max-width: 860px) {            /* no celular a lupa fica no canto de baixo, sem cobrir o menu */
+  .fab-search { top: auto; bottom: 18px; left: 14px; }
+  .fab-bar { top: auto; bottom: 18px; left: 68px; right: 14px; }
+}
