@@ -618,3 +618,12 @@ eram ajustes da mesma novidade.
                  Fraqueza e a Runa da Gula valem para as balas; o dano aparece na primeira linha da descrição. Recarga em
                  terceira pessoa, novo modelo do Rifle do Vazio, Pistola do Juramento tingível e o boneco de treino mostra o
                  dano real e o DPS acima da hotbar.
+1.0.299 – 1.0.309 O Nether, parte 1. Blazesteel (Essência de Blaze, barra, armadura imune ao fogo e o Anel de
+                 Blazesteel com +20% de mana). Braceletes Carmesim, Celeste e de Luz, trocados com G e que não se perdem ao
+                 morrer. Bioma Jardim das Almas Penitentes: Penitentes que só atacam quem está de armadura, Carcereiros,
+                 cemitérios, Lápides e a Prisão das Almas. A Morte, chefe chamado no Altar das Almas, solta a Foice da Morte.
+                 Guia com receita, laser do Cappyzilla trava a direção e o JEI mostra os rituais dos braceletes.
+1.0.310 – 1.0.315 O Nether, parte 2. Bracelete de Luz: esquerdo cura 20% de quem está na mira, direito carrega o clarão
+                 (8 s de recarga). Jardim com bordas suaves, relva nova, estátuas, capela em ruínas e a história do Jardim em
+                 livro e placas. A fase da alma da Morte virou o Teste da Balança (A e D). Coroa de Espinhos da Morte:
+                 Penitentes e Carcereiros não atacam, +20% de dano do resto e uma segunda chance a cada 10 minutos.
