@@ -125,7 +125,8 @@ ESTRUTURAS = [
      'about': 'Um atol no meio do oceano profundo, a casa do <b>Kraken</b> (chefe).'},
     # ---- Céu
     {'key': 'reino-das-nuvens', 'name': 'Reino das Nuvens', 'icon': 'magicblocks:cloud_block', 'group': 'Céu',
-     'where': 'Ilhas de nuvem no céu (por enquanto só pelo comando <code>/magicblocks structure sky_kingdom</code>).',
+     'where': 'Ilhas de nuvem no alto do céu do mundo normal (y 225), uma por região: sempre a <b>pelo menos 2000 blocos</b> uma da outra. '
+              'O reino é construído quando alguém chega a 200 blocos dele; a Bússola Encantada de Estruturas aponta para o mais perto.',
      'about': 'Vila mística das harpias: praça da Árvore Celeste, casas redondas de cúpula azul, plantações de Baga-de-Nuvem, poleiros com '
               'ninhos e pontes até o <b>Palácio</b>, onde a <b>Rainha das Harpias</b> dá as Provas do Céu. Ilhas soltas de Cirrita em volta.'},
     # ---- Vazio

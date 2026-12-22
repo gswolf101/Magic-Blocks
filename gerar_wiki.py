@@ -544,7 +544,7 @@ RECURSOS = [
      [crafting('unstable_condensed_mana_orb')]),
     ('magicblocks:stable_condensed_mana_orb', 'A versão estabilizada: também guarda <b>10 de mana</b> usada direto do inventário (as instáveis são gastas primeiro), mas <b>não quebra</b>. Jogue-a no chão em cima de um <a href="#nature-mana-well">Poço de Mana</a> com energia para recarregar: +1 de mana por segundo, 3.000 de energia cada.',
      [crafting('stable_condensed_mana_orb')]),
-    ('magicblocks:mana_totem', 'O <b>Totem da Imortalidade de Mana</b> sai do <a href="rituais.html">ritual do Altar</a> (8 pedestais) com um Totem da Imortalidade no altar. Ele <b>não se gasta</b>: se você for morrer com ele no inventário (ou no slot de <b>amuleto/charm do Curios</b>) e tiver pelo menos <b>10 de mana</b> (contando orbes e o Conversor de Almas), ele gasta os 10 e te salva igual a um totem comum (volta com vida, Regeneração, Absorção e Resistência ao Fogo). Recarga de <b>1 minuto</b>. Não salva do /kill.',
+    ('magicblocks:mana_totem', 'O <b>Totem da Imortalidade de Mana</b> sai do <a href="fabricacao.html">ritual do Altar</a> (8 pedestais) com um Totem da Imortalidade no altar. Ele <b>não se gasta</b>: se você for morrer com ele no inventário (ou no slot de <b>amuleto/charm do Curios</b>) e tiver pelo menos <b>10 de mana</b> (contando orbes e o Conversor de Almas), ele gasta os 10 e te salva igual a um totem comum (volta com vida, Regeneração, Absorção e Resistência ao Fogo). Recarga de <b>1 minuto</b>. Não salva do /kill.',
      [table([('Salvar da morte', 'Precisa de 10 de mana; recarga de 1 minuto; funciona no inventário ou no Curios'),
              ('Vincular à Alma', 'No <b>Nature Infuser</b>: uma ferramenta, arma, armadura ou bloco + o Totem de Mana (o totem é gasto). O item ganha <b>✦ Vinculado à Alma</b> e não cai quando você morre: volta com você'),
              ('Curios', 'O Totem de Mana e também o <b>Totem da Imortalidade comum</b> vão no slot de amuleto (charm) e funcionam de lá')], head=('', 'Como funciona'))]),
@@ -619,7 +619,7 @@ BLOCOS = [
     ('magicblocks:nature_mana_well', 'Com energia de natureza (pelos cabos), a cada 6 segundos devolve <b>1 de mana</b> aos jogadores a até 6 blocos que não estão cheios. Custa 4.000 de energia por ponto. Também <b>recarrega as Orbes de Mana Condensada Estabilizadas</b> jogadas em cima dele: +1 de mana por segundo, 3.000 de energia cada. Clique para ver a energia.',
      [crafting('nature_mana_well')]),
     ('magicblocks:ritual_altar', 'O centro dos <b>rituais</b>. Monte 4 <b>Pedestais</b> a 3 blocos do altar (norte, sul, leste e oeste, na mesma altura) e ligue o altar à energia de natureza pelos cabos (guarda 40.000). Clique no altar com o <b>catalisador</b>, coloque os 4 itens nos pedestais (em qualquer ordem) e clique no altar de <b>mão vazia</b>. Por 5 segundos, raios de luz saem dos pedestais até o altar; no fim, os itens são gastos e um raio (sem dano) cai no altar. Shift + direito de mão vazia tira o catalisador. Um <b>funil ou baú embaixo do altar</b> recebe o resultado do ritual (senão ele pula em cima do altar), e um funil pode colocar o catalisador.',
-     [crafting('ritual_altar'), '<p class="tip">Todos os rituais vistos de cima, com cada item no seu pedestal, estão na aba <a href="rituais.html"><b>Rituais</b></a>.</p><h4>Como montar</h4><ol class="steps"><li>Coloque o <b>Altar</b> e ligue-o à energia (cabos de um Charger, gerador ou bateria).</li><li>Coloque <b>4 Pedestais</b> (comuns ou Arcanos) a <b>3 blocos</b> do altar: norte, sul, leste e oeste, <b>na mesma altura</b> do altar (2 blocos vazios entre o altar e cada pedestal).</li><li>Clique no altar segurando o <b>catalisador</b> (ele fica flutuando em cima).</li><li>Clique em cada pedestal segurando um dos 4 itens do ritual (qualquer ordem).</li><li>Clique no altar de <b>mão vazia</b>. Se aparecer "nenhum ritual usa esses itens", confira os itens; "faltam pedestais" = algum pedestal fora do lugar.</li></ol><div class="prints"><figure><img src="img/prints/altar_angulo.jpg" alt="Altar com os 4 pedestais" loading="lazy"><figcaption>Altar com os 4 pedestais</figcaption></figure><figure><img src="img/prints/altar_cima.jpg" alt="Visto de cima: pedestais a 3 blocos, em cruz" loading="lazy"><figcaption>Visto de cima: pedestais a 3 blocos, em cruz</figcaption></figure><figure><img src="img/prints/altar_ritual.jpg" alt="Ritual em andamento" loading="lazy"><figcaption>Ritual em andamento</figcaption></figure></div>', table([
+     [crafting('ritual_altar'), '<p class="tip">Todos os rituais vistos de cima, com cada item no seu pedestal, estão na aba <a href="fabricacao.html"><b>Fabricação</b></a>.</p><h4>Como montar</h4><ol class="steps"><li>Coloque o <b>Altar</b> e ligue-o à energia (cabos de um Charger, gerador ou bateria).</li><li>Coloque <b>4 Pedestais</b> (comuns ou Arcanos) a <b>3 blocos</b> do altar: norte, sul, leste e oeste, <b>na mesma altura</b> do altar (2 blocos vazios entre o altar e cada pedestal).</li><li>Clique no altar segurando o <b>catalisador</b> (ele fica flutuando em cima).</li><li>Clique em cada pedestal segurando um dos 4 itens do ritual (qualquer ordem).</li><li>Clique no altar de <b>mão vazia</b>. Se aparecer "nenhum ritual usa esses itens", confira os itens; "faltam pedestais" = algum pedestal fora do lugar.</li></ol><div class="prints"><figure><img src="img/prints/altar_angulo.jpg" alt="Altar com os 4 pedestais" loading="lazy"><figcaption>Altar com os 4 pedestais</figcaption></figure><figure><img src="img/prints/altar_cima.jpg" alt="Visto de cima: pedestais a 3 blocos, em cruz" loading="lazy"><figcaption>Visto de cima: pedestais a 3 blocos, em cruz</figcaption></figure><figure><img src="img/prints/altar_ritual.jpg" alt="Ritual em andamento" loading="lazy"><figcaption>Ritual em andamento</figcaption></figure></div>', table([
          ('Chuva', 'Orbe de Mana', '2 Baldes de Água + 2 Cristais de Prismarinho', '5.000', 'Chove por 10 minutos (os baldes voltam vazios)'),
          ('Céu Limpo', 'Orbe de Mana', '2 Girassóis + 2 Pó de Pedra Luminosa', '5.000', 'Para a chuva e, se for noite, pula para a manhã'),
          ('Tempestade', 'Orbe de Mana', '2 Para-raios + 2 Pólvoras', '8.000', 'Tempestade com raios por 5 minutos'),
@@ -1112,7 +1112,7 @@ ARMAS.extend([
     ('magicblocks:solar_spear', 'Lança de <b>Metal Solar</b>: <b>65 de dano</b>, alcance <b>1,5 bloco maior</b> e bota fogo. <b>Segure o botão direito</b> para carregar o <b>arremesso de luz</b> (o mesmo da Guardiã): um círculo amarelo mostra onde vai cair (cresce com a carga, até 48 blocos) e, ao soltar, a lança de luz explode em área com fogo (até 38 de dano; 3 de mana).',
      [crafting('solar_spear')]),
     ('magicblocks:solar_shield', 'Escudo redondo com o sol no meio. Defende como um escudo comum e, <b>enquanto defende</b>, <b>projéteis</b> (flechas, bolas de fogo...) e <b>magias</b> que vêm de frente <b>voltam para quem atirou</b>. <b>Defendendo, aperte o botão esquerdo para aparar</b>: no próximo <b>1 segundo</b> um golpe corpo a corpo volta inteiro no atacante (e bota fogo). Aparar gasta <b>1 de mana</b> e desativa o escudo por <b>3 segundos</b>.',
-     [note('<b>Altar de Rituais</b>: um escudo comum no altar, <b>4 Barras de Metal Solar</b> nos pedestais normais e <b>4 Barras do Vazio</b> nas diagonais. Veja a aba <a href="rituais.html#solar-shield">Rituais</a>.')]),
+     [note('<b>Altar de Rituais</b>: um escudo comum no altar, <b>4 Barras de Metal Solar</b> nos pedestais normais e <b>4 Barras do Vazio</b> nas diagonais. Veja a aba <a href="fabricacao.html#solar-shield">Fabricação</a>.')]),
     ('magicblocks:solar_sword', 'Espada de <b>Metal Solar</b> com <b>70 de dano</b> que bota fogo. Como a Espada de Manilium, guarda um <b>Bloco Mágico</b> (no Nature Infuser) e usa as habilidades dele.',
      [crafting('solar_sword'), infuser('magicblocks:solar_sword', 'magicblocks:fire_block', 'magicblocks:solar_sword')]),
     ('magicblocks:radiant_sword', 'A Espada de Metal Solar abençoada pelas mariposas: igual a ela (70 de dano, fogo, guarda um Bloco Mágico), mas cada golpe tem <b>20% de chance</b> de invocar uma <b>Mariposa Radiante</b> que voa até o alvo e morde (<b>2 corações</b> por mordida). No máximo <b>10 mariposas</b> por jogador; cada uma dura 30 segundos.',
@@ -1485,7 +1485,7 @@ ARMAS.extend([
 ARMAS.extend([
     ('magicblocks:mana_revolver', 'O <b>Revólver de Mana</b> é uma arma de fogo com tambor de <b>6 balas</b>. O <b>esquerdo</b> atira (um tiro a cada 0,4 s) e segurar o <b>direito</b> mira com zoom. A bala é um projétil de mana muito rápido, <b>100% preciso</b>, que vai até onde você enxerga e deixa um rastro de mana: <b>7 de dano</b> (9 mirando). Recarregue no <b>R</b> ou atire com o tambor vazio: cada recarga custa <b>1 de mana</b> e 1 de durabilidade (a rolagem no R continua funcionando). Gira na mão ao sacar (também em terceira pessoa), <b>Y</b> inspeciona e a mira própria mostra as balas num arco. Mirando, a arma balança de leve com a respiração. As partes rosas podem ser <b>pintadas</b> juntando o revólver com um corante na bancada. Conta para a <b>Árvore do Atirador</b>.',
      [crafting('mana_revolver')]),
-    ('magicblocks:elemental_shotgun', 'A <b>Escopeta Elemental</b> tem <b>2 cartuchos</b>. Imbua qualquer <b>Bloco Mágico</b> nela pela infusão do <a href="infusor.html">Nature Infuser</a>: o bloco decide o que ela atira. O <b>esquerdo</b> atira, segurar o <b>direito</b> mira (o leque fecha) e o <b>R</b> recarrega cartucho por cartucho; começar a recarga dos 2 custa <b>1 de mana</b>. Cada tiro empurra o alvo uma vez só, não uma vez por bolinha.',
+    ('magicblocks:elemental_shotgun', 'A <b>Escopeta Elemental</b> tem <b>2 cartuchos</b>. Imbua qualquer <b>Bloco Mágico</b> nela pela infusão do <a href="fabricacao.html">Nature Infuser</a>: o bloco decide o que ela atira. O <b>esquerdo</b> atira, segurar o <b>direito</b> mira (o leque fecha) e o <b>R</b> recarrega cartucho por cartucho; começar a recarga dos 2 custa <b>1 de mana</b>. Cada tiro empurra o alvo uma vez só, não uma vez por bolinha.',
      [table([('Quase todos os blocos', 'Leque de <b>miniaturas girando</b> do próprio bloco, cada uma com o efeito do elemento'),
               ('Água', '<b>Não dá dano</b>: empurra forte e apaga o fogo'),
               ('Gelo', 'Dano normal, congela e empurra <b>3x mais</b>'),
@@ -1516,7 +1516,7 @@ for _lst in (ARMAS, RECURSOS, BLOCOS, CRIATURAS):   # textos que mudaram na 1.0.
         if _e[0] == 'magicblocks:alpha_sword':
             _lst[_i] = (_e[0], _e[1].replace('2 Presas do Alfa', '2 <a href="recursos.html#alpha-claw">Garras do Alfa</a>'), _e[2])
         elif _e[0] == 'magicblocks:soul_mirror':
-            _lst[_i] = (_e[0], _e[1].replace('Primeiro peça o <b>Espelho da Alma Inativo</b> ao <b>ferreiro goblin</b> (na forja dele, depois de ganhar a confiança do Rei Goblin): 8 <b>Fragmentos de Espelho das Almas</b> + 1 <b>slime</b>. Depois desperte-o no <b>Altar de Rituais</b> (o inativo no altar + <b>Orbe de Mana</b>, <b>Estrela do Nether</b>, <b>Essência de Mana</b> e um <b>Bloco Verdadeiro</b>).', 'Junte os <b>8 Fragmentos de Espelho das Almas</b> no <a href="rituais.html">Altar de Rituais</a>: um <b>Bloco de Slime</b> no altar e os fragmentos nos 8 pedestais (10.000 de energia). Sai o <b>Espelho da Alma (Rachado)</b>; junte-o com uma <b>Pedra de Mana</b> na bancada para consertar.'), list(_e[2]) + [crafting('soul_mirror_repair')])
+            _lst[_i] = (_e[0], _e[1].replace('Primeiro peça o <b>Espelho da Alma Inativo</b> ao <b>ferreiro goblin</b> (na forja dele, depois de ganhar a confiança do Rei Goblin): 8 <b>Fragmentos de Espelho das Almas</b> + 1 <b>slime</b>. Depois desperte-o no <b>Altar de Rituais</b> (o inativo no altar + <b>Orbe de Mana</b>, <b>Estrela do Nether</b>, <b>Essência de Mana</b> e um <b>Bloco Verdadeiro</b>).', 'Junte os <b>8 Fragmentos de Espelho das Almas</b> no <a href="fabricacao.html">Altar de Rituais</a>: um <b>Bloco de Slime</b> no altar e os fragmentos nos 8 pedestais (10.000 de energia). Sai o <b>Espelho da Alma (Rachado)</b>; junte-o com uma <b>Pedra de Mana</b> na bancada para consertar.'), list(_e[2]) + [crafting('soul_mirror_repair')])
         elif _e[0] == 'magicblocks:divine_forge':
             _lst[_i] = (_e[0], _e[1] + ' ' + 'A mais rara é a <b>Runa da Gula</b> (mítica, <b>0,5%</b> de chance a cada sorteio): vai em qualquer arma ou equipamento e cada monstro morto com ela soma <b>+0,1 de dano para sempre</b> (o bônus aparece na descrição do item). No lugar do símbolo, o item ganha uma <b>aura vermelha</b>. Trocar uma Gula pede confirmação num botão vermelho à esquerda do Trocar.', _e[2])
         elif _e[0] == 'magicblocks:ork_bone_sword':
@@ -1536,6 +1536,13 @@ ICON_BUILDERS.update({
     'magicblocks:cappy_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x8C, 0x5A, 0x2E)), vtex('item/spawn_egg_overlay'), (0x3F, 0x7A, 0x4A))),
     'magicblocks:penitent_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x2E, 0x3A, 0x4A)), vtex('item/spawn_egg_overlay'), (0x7F, 0xE3, 0xF0))),
     'magicblocks:renegade_harpy_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0xED, 0xEF, 0xF3)), vtex('item/spawn_egg_overlay'), (0xC0, 0x28, 0x1F))),
+    'magicblocks:harpy_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0xED, 0xEF, 0xF3)), vtex('item/spawn_egg_overlay'), (0x5D, 0x87, 0xB8))),
+    'magicblocks:harpy_queen_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0xED, 0xEF, 0xF3)), vtex('item/spawn_egg_overlay'), (0xE8, 0xC0, 0x4A))),
+    'magicblocks:traveler_harpy_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0xED, 0xEF, 0xF3)), vtex('item/spawn_egg_overlay'), (0x2F, 0x6F, 0x8F))),
+    'magicblocks:renegade_trainer_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0xC0, 0x28, 0x1F)), vtex('item/spawn_egg_overlay'), (0xED, 0xEF, 0xF3))),
+    'magicblocks:glass_salamander_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x9F, 0xB4, 0xC8)), vtex('item/spawn_egg_overlay'), (0xFF, 0x9A, 0x2A))),
+    'magicblocks:ash_heron_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x6E, 0x64, 0x66)), vtex('item/spawn_egg_overlay'), (0xFF, 0x8A, 0x1E))),
+    'magicblocks:lava_bubble_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0xFF, 0x7A, 0x1A)), vtex('item/spawn_egg_overlay'), (0xFF, 0xE2, 0x7A))),
     'magicblocks:jailer_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x1B, 0x1F, 0x26)), vtex('item/spawn_egg_overlay'), (0x5A, 0xA9, 0xC8))),
     'magicblocks:wyvern_king_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x0C, 0x06, 0x14)), vtex('item/spawn_egg_overlay'), (0xA0, 0x51, 0xFF))),
     'magicblocks:dragon_cannon': lambda: flat(mtex('item/dragon_cannon_icon')),
@@ -1575,7 +1582,7 @@ CRIATURAS.extend([
      [table([('Instável', '14 de armadura, 3 de resistência. Cada sopro sorteia um elemento: <b>Água</b>, <b>Fogo vermelho</b> (só acende criaturas), <b>Raio</b> (atordoa) ou <b>Gelo</b> (congela e deixa lento)', 'Netherita + 4 Cristais Instáveis'),
              ('Manilium', '16 de armadura, 3,5 de resistência, placas com galáxia. Sem poder especial', 'Netherita + 4 Barras de Manilium'),
              ('Vazio', '17 de armadura, 4 de resistência. Todos os ataques <b>20% mais fortes</b>; sopro, bola de fogo, laser e golpes carregam 1 s antes e saem maiores (sopro roxo do vazio)', 'Netherita + 4 Barras e 4 Cristais do Vazio'),
-             ('Metal Solar', '20 de armadura, 5 de resistência. O sopro vira <b>fogo</b> e todos os ataques queimam e dão dano extra de fogo', '<a href="rituais.html">Ritual</a>: a de Manilium no altar, 1 Bloco e 4 Barras de Metal Solar e 3 Blocos de Ferro')],
+             ('Metal Solar', '20 de armadura, 5 de resistência. O sopro vira <b>fogo</b> e todos os ataques queimam e dão dano extra de fogo', '<a href="fabricacao.html">Ritual</a>: a de Manilium no altar, 1 Bloco e 4 Barras de Metal Solar e 3 Blocos de Ferro')],
             head=('Armadura', 'Efeito', 'Receita')),
       crafting('iron_wyvern_barding'), crafting('unstable_wyvern_barding'), crafting('void_wyvern_barding')]),
     ('magicblocks:draconic_nest', 'O <b>Ninho de Treino Dracônico</b>: com o <b>Amuleto de Vínculo</b> guardando uma Wyvern, clique no ninho para ver as habilidades dela e '
@@ -1621,7 +1628,7 @@ CRIATURAS.extend([
 
 RECURSOS.extend([
     ('magicblocks:blaze_essence', 'A <b>Essência de Blaze</b> é o fogo vivo de um Blaze: drop raro (5%, +2% por nível de Pilhagem). No '
-     '<a href="infusor.html#blazesteel">Nature Infuser</a>, uma barra de ferro com a essência vira uma <b>Barra de Blazesteel</b>.', []),
+     '<a href="fabricacao.html#blazesteel">Nature Infuser</a>, uma barra de ferro com a essência vira uma <b>Barra de Blazesteel</b>.', []),
     ('magicblocks:blazesteel_ingot', 'A <b>Barra de Blazesteel</b> (barra de ferro + Essência de Blaze no Infusor) faz a '
      '<a href="armas-e-armaduras.html#blazesteel-chestplate">Armadura de Blazesteel</a> e o <a href="armas-e-armaduras.html#blazesteel-ring">Anel de Blazesteel</a>.', []),
     ('magicblocks:penitent_essence', 'A <b>Essência Penitente</b> é o resto de uma alma que pagou a penitência. Cai dos Penitentes do Jardim das Almas Penitentes; '
@@ -1705,7 +1712,7 @@ ARMAS.extend([
      'A lança explode na primeira criatura ou bloco (some depois de 50 blocos): <b>35 de dano direto</b> (45 mirando) e <b>15 em área</b>. Acerto direto gasta a '
      'armadura do alvo (uma peça sorteada perde 25 de durabilidade, as outras 10). Nunca quebra nem acende blocos. Só na mão principal. Usa a Árvore do Atirador.',
      [crafting('dragon_cannon'),
-      note('O <b>Núcleo do Eclipse</b> sai de um <a href="rituais.html#eclipse-core">ritual</a> e o <b>Núcleo de Wyvern</b> cai do '
+      note('O <b>Núcleo do Eclipse</b> sai de um <a href="fabricacao.html#eclipse-core">ritual</a> e o <b>Núcleo de Wyvern</b> cai do '
            '<a href="criaturas.html#wyvern-king-spawn-egg">Rei das Wyverns</a>.')]),
     ('magicblocks:iron_shield', 'Os <b>Escudos de material</b>: Pedra, Ferro, Ouro, Diamante e Netherita, e das armaduras do mod (Mago, Elemental, Abissal, Manilium, Leviatã, '
      'Celestial, Wyvern e Mithril). Defendem como o escudo comum, mudando a textura e a durabilidade. <b>Qualquer escudo na mão</b> (em qualquer mão, mesmo sem levantar) '
@@ -1716,23 +1723,23 @@ ARMAS.extend([
      'Defesa de diamante, um pouco mais resistente. Com o <b>conjunto completo</b> você fica <b>imune ao fogo</b>.',
      [crafting('blazesteel_helmet'), crafting('blazesteel_chestplate'), crafting('blazesteel_leggings'), crafting('blazesteel_boots')]),
     ('magicblocks:blazesteel_ring', 'O <b>Anel de Blazesteel</b> vai no slot de anel ou de bracelete do Curios e dá <b>+20% de mana máxima</b>. No '
-     '<a href="rituais.html">Altar de Rituais</a> o fogo dentro dele desperta: é a base dos três <b>braceletes do Nether</b>. Os braceletes funcionam no inventário, '
+     '<a href="fabricacao.html">Altar de Rituais</a> o fogo dentro dele desperta: é a base dos três <b>braceletes do Nether</b>. Os braceletes funcionam no inventário, '
      'na mão secundária ou no Curios (o do Curios tem prioridade e só cabe um lá); <b>G</b> liga e desliga e passa pelos três (com o Talismã, agachado + G). '
      'Braceletes, o Bracelete de Slime e o Orbe do Iniciante <b>não se perdem ao morrer</b>.',
      [crafting('blazesteel_ring')]),
     ('magicblocks:crimson_bracelet', 'O <b>Bracelete Carmesim</b> põe um círculo mágico de fogo carmesim na palma da mão. De mão vazia, o <b>esquerdo</b> dispara '
      '<b>mini bolas de fogo</b> (10 de dano, 6 cargas); a mana só é gasta ao recarregar, <b>1 para cada 3 cargas</b> (R recarrega, ou sozinho quando acabam). '
      '<b>Segurar o direito</b> aquece uma barra; ao soltar sai uma <b>bola de fogo vermelha</b> muito rápida, de até <b>35 de dano</b>, que gasta todas as cargas.',
-     [note('<a href="rituais.html#crimson-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Blaze, 2 Essências de Mana e 2 Cargas de Fogo.')]),
+     [note('<a href="fabricacao.html#crimson-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Blaze, 2 Essências de Mana e 2 Cargas de Fogo.')]),
     ('magicblocks:celestial_bracelet', 'O <b>Bracelete Celeste</b> cria círculos de luz celeste. <b>Pulo duplo</b> cria plataformas 3x3 embaixo dos pés: pular sobe, agachar desce, '
      'e o voo acaba ao pisar num bloco, com outro pulo duplo ou sem mana (1 de mana a cada 5 s, 4 vezes mais em luta de chefe, até 20 blocos acima do chão). '
      'De mão vazia, <b>segurar o direito</b> cria um <b>escudo na frente</b> (2 de mana, aguenta 300 de dano); com ele ativo, o <b>esquerdo</b> lança um '
      '<b>escudo grande 3x3</b> que dura até 10 s e é uma parede para quem não é aliado. Os escudos só protegem pela frente, e você e seus aliados atacam através deles.',
-     [note('<a href="rituais.html#celestial-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Mana, 2 Membranas de Phantom, 1 Lápis-lazúli e 1 Cogumelo de Mana.')]),
+     [note('<a href="fabricacao.html#celestial-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Mana, 2 Membranas de Phantom, 1 Lápis-lazúli e 1 Cogumelo de Mana.')]),
     ('magicblocks:light_bracelet', 'O <b>Bracelete de Luz</b> ilumina em volta sem gastar mana. De mão vazia, o <b>esquerdo</b> usa a <b>Luz Restauradora</b>: cura <b>20% da vida máxima</b> '
      'de quem estiver na mira (1 de mana); sem alvo, olhando para baixo, cura você. <b>Segure o direito</b> para carregar o <b>clarão</b> e solte com a carga cheia (2 de mana): '
      'quem não for aliado e estiver olhando fica com a tela branca por 2 s, e os mobs ficam atordoados. Paredes protegem do clarão, que leva 8 s para recarregar.',
-     [note('<a href="rituais.html#light-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Mana, 2 Maçãs Douradas, 1 Fruta de Mana e 1 Poção de Cura Instantânea II.')]),
+     [note('<a href="fabricacao.html#light-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Mana, 2 Maçãs Douradas, 1 Fruta de Mana e 1 Poção de Cura Instantânea II.')]),
     ('magicblocks:death_scythe', 'A <b>Foice da Morte</b>: arma pesada que seca a vida do alvo a cada golpe (<b>Wither por 3 s</b>) e, ao matar, colhe a alma e <b>cura 2 corações</b>.',
      [note('Sempre cai da <a href="criaturas.html#soul-altar">Morte</a>.')]),
     ('magicblocks:thorn_crown', 'A <b>Coroa de Espinhos da Morte</b> vai na cabeça ou no slot de cabeça do Curios. Penitentes e Carcereiros <b>nunca atacam você</b>, mas o resto do mundo '
@@ -1745,6 +1752,152 @@ for _lst in (ARMAS, RECURSOS):   # textos que mudaram na 1.0.298 e depois
             _lst[_i] = (_e[0], _e[1].replace('<b>7 de dano</b> (9 mirando)', '<b>15 de dano</b> (18 mirando)'), _e[2])
 
 
+
+# ---- Novidades da 1.0.316 em diante e do Magic Update (22-12): Reino das Nuvens e harpias, Lagos de Lava,
+# braceletes novos, armaduras de mago, Cirrita e a Foice da Morte nova.
+HARPY_SKILLS = table([
+    ('Rajada de Asas', 'Ativa (mão vazia): bate as asas, <b>6 de dano</b> e joga longe tudo num cone de 14 blocos. Com <b>Penas Cortantes</b>, +8 (14 no total).', '1'),
+    ('Rasante', 'Ativa (voando, mão vazia): segure para mirar e solte. Mergulha acertando tudo no caminho; <b>Mergulho Mortal</b> dá +25% e deixa lento.', '1'),
+    ('Investida em Parafuso', 'Ativa: gira como uma broca uns 10 blocos para a frente, atravessando e acertando vários.', '1'),
+    ('Penas Leves', 'A forma gasta 1 de mana a cada <b>30 s</b> em vez de 15 s.', '-'),
+    ('Garras de Rapina / Plumagem Densa', '+10% de dano / +10% de redução de dano transformada.', '-'),
+    ('Corrente Ascendente', 'Sobe mais rápido voando (segure o pulo).', '-'),
+    ('Harpia Real', 'O nó final: asas maiores com penas douradas, crista maior, <b>+15% de dano</b> e voo mais rápido. Libera a pintura das penas.', '-'),
+    ('Grito da Tempestade', 'Ativa (treino da Treinadora Renegada): joga longe tudo em 7 blocos, <b>10 de dano</b> e raios nos 4 inimigos mais perto.', '-'),
+    ('Coroa de Vento', 'Passiva (treino das Argolas): depois de 3 s sem levar dano, uma coroa de vento anula o próximo golpe.', '-'),
+    ('Asas de Comando', 'Passiva (Duelo no Pico): as harpias selvagens te deixam em paz e as de perto atacam quem te machuca.', '-'),
+], head=('Habilidade', 'O que faz', 'Mana'))
+
+CRIATURAS.extend([
+    ('magicblocks:harpy_necklace', 'O <b>Colar da Harpia</b> transforma você em <b>harpia</b>: vestido, <b>Shift + segurar o direito</b> de mão vazia. '
+     'Transformada você <b>voa</b> (pule duas vezes), não leva dano de queda, recebe <b>25% menos dano</b> e causa <b>15% mais</b>; gasta 1 de mana a cada 15 s. '
+     'Voando, os itens das mãos ficam presos nos pés. O colar tem uma árvore própria de habilidades (espaços <b>Usar</b> e <b>Segurar Bater</b>), '
+     'pode ser pintado com corantes na bancada e <b>não se perde ao morrer</b>. Em <b>Forma</b> você escolhe a aparência: Harpia, Rainha (com a Harpia Real), '
+     'Viajante (com o colar da Viajante) ou Renegada (vencendo o Duelo no Pico).',
+     [note('Prêmio da primeira <b>Corrida de Aros</b> da <a href="criaturas.html#rainha-das-harpias">Rainha das Harpias</a>. '
+           'Juntando com a <b>Pena do Viajante</b> na bancada vira o <b>Colar da Harpia Viajante</b> (libera a forma Viajante).'),
+      crafting('traveler_necklace'), HARPY_SKILLS]),
+    ('magicblocks:harpy_mane', 'A <b>Crina de Harpia</b> vai na cabeça (ou no slot de cabeça do Curios): as transformações gastam mana <b>na metade do ritmo</b> '
+     '(o tempo entre cada desconto dobra). Vale para a harpia, o gorila e as outras formas.',
+     [note('Prêmio da primeira vitória no <b>duelo</b> contra a <a href="criaturas.html#rainha-das-harpias">Rainha das Harpias</a>.')]),
+])
+
+RECURSOS.extend([
+    ('magicblocks:cirrita_ingot', 'A <b>Cirrita</b> é o metal do céu. O <b>Minério de Cirrita</b> só aparece nas ilhas do <a href="estruturas.html#reino-das-nuvens">Reino das Nuvens</a> '
+     'e precisa de picareta de ferro. Ele solta <b>Cirrita Bruta</b>, que só assa na <b>Fornalha Natural</b> (com energia de natureza): <b>15 s</b> por barra. '
+     'Na fornalha comum não funciona. A Harpia Viajante também vende Cirrita Bruta.',
+     [note('Minério de Cirrita &rarr; Cirrita Bruta &rarr; Fornalha Natural &rarr; Barra de Cirrita.')]),
+    ('magicblocks:cloud_berry', 'A <b>Baga-de-Nuvem</b> cresce nas plantações do Reino das Nuvens (plante a baga como semente; madura, ela brilha). '
+     'Mata a fome (3) e é a <b>moeda da Harpia Viajante</b>.', []),
+    ('magicblocks:traveler_feather', 'A <b>Pena do Viajante</b> só aparece em algumas visitas da <a href="criaturas.html#harpia-viajante">Harpia Viajante</a> '
+     '(uma por visita), trocada por <b>64 Bagas-de-Nuvem</b> e uma Barra de Cirrita. Com o Colar da Harpia na bancada vira o <b>Colar da Harpia Viajante</b>.',
+     [crafting('traveler_necklace')]),
+    ('magicblocks:living_ember', 'A <b>Brasa Viva</b> cai das <a href="criaturas.html#borbulha">Borbulhas</a> derrubadas antes de estourar (35%), nos <b>Lagos de Lava</b> do Nether.', []),
+    ('magicblocks:ash_feather', 'A <b>Pena de Cinzas</b> cai da <a href="criaturas.html#garca-de-cinzas">Garça de Cinzas</a>, nos <b>Lagos de Lava</b> do Nether (0 a 2, mais com Pilhagem).', []),
+])
+
+BLOCOS.extend([
+    ('magicblocks:cloud_block', 'Os blocos do <b>Reino das Nuvens</b>. A <b>Nuvem</b> e a <b>Nuvem Densa</b> são fofas: cair nelas dá só <b>20% do dano de queda</b>, '
+     'e nuvens coladas viram uma massa só, sem grade por dentro. Os <b>Cristais de Cirrita</b> enfeitam as ilhas, a <b>Flor Celeste</b> e as <b>Folhas Celestes</b> '
+     'brilham, e o <b>Ovo de Harpia</b> fica nos ninhos: quebrar um deixa bravas as harpias num raio de 24 blocos.',
+     [table([('Nuvem / Nuvem Densa', 'Blocos das ilhas; dano de queda reduzido a 20%.'),
+             ('Cristal de Cirrita', 'Decoração das ilhas soltas; a Harpia Viajante vende.'),
+             ('Flor Celeste', 'Flor que brilha (luz 9).'),
+             ('Folhas Celestes', 'Folhas da Árvore Celeste da praça.'),
+             ('Ovo de Harpia', 'Luz fraca; quebrar irrita as harpias por perto.')], head=('Bloco', 'Como é'))]),
+])
+
+ARMAS.extend([
+    ('magicblocks:cirrita_sword', 'As <b>ferramentas de Cirrita</b> são leves e rápidas, com <b>+35% de dano</b>, e mineram como diamante (durabilidade 1700). '
+     'A <b>Espada de Cirrita</b> joga o alvo <b>para o alto</b> a cada golpe.',
+     [crafting('cirrita_sword'), crafting('cirrita_pickaxe'), crafting('cirrita_axe')]),
+    ('magicblocks:wind_route', 'A <b>Rota do Vento</b>: óculos de aviador com uma pena. Vai na cabeça (capacete ou Curios). Voando de <b>elytra, wyvern ou harpia</b>, '
+     'aparecem <b>aros de vento</b> uns 10 blocos à frente; passar por dentro dá um impulso.',
+     [note('Vendida pela <a href="criaturas.html#harpia-viajante">Harpia Viajante</a> por 32 Bagas-de-Nuvem.')]),
+    ('magicblocks:blade_bracelet', 'O <b>Bracelete de Lâminas</b> põe <b>espadas de mana</b> nas suas costas, apontadas para a mira. Tudo de mão vazia: '
+     '<b>segurar o direito</b> cria uma espada por segundo (2 de mana cada), até <b>5</b>; o <b>esquerdo</b> arremessa uma por clique (<b>20 de dano</b>, mais o bônus '
+     'de Inteligência e Força). Quando você é atacado, uma espada guardada entra na frente, <b>bloqueia o golpe</b> e some. Corantes na bancada pintam as espadas; '
+     'juntando com uma <b>Barra de Ignus</b>, sem espadas guardadas o esquerdo dispara uma nova por 1 de mana.',
+     [note('<a href="fabricacao.html#blade-bracelet">Ritual</a>: Anel de Blazesteel no altar com 4 Essências de Mana e 2 Espadas de Diamante.')]),
+    ('magicblocks:portal_bracelet', 'O <b>Bracelete de Portais</b> abre dois portais ligados. De mão vazia, o <b>esquerdo</b> dispara a ponta vermelha e o <b>direito</b> a azul. '
+     'Na parede o portal tem 2 blocos de altura; no chão e no teto, 1. Dá para <b>ver o outro lado</b>, tudo atravessa (até projéteis) e você mantém o embalo. '
+     'Desligado, os portais somem; ligado, voltam no mesmo lugar e mantêm os chunks carregados.',
+     [note('<a href="fabricacao.html#portal-bracelet">Ritual</a>: Anel de Blazesteel no altar com 2 Essências de Mana, 2 Pérolas do Ender, 2 Obsidianas, '
+           '1 Cristal de Teleporte e 1 Fragmento de Espelho das Almas.')]),
+    ('magicblocks:smoldering_bracelet', 'O <b>Bracelete Fumegante</b> é a evolução do Carmesim: hastes de blaze flutuam em volta do pulso. Ligado, '
+     '<b>segurar o direito</b> de mão vazia solta <b>tiros de fogo</b> (9 de dano) que aceleram de 1 a 4 por segundo. Não tem munição: cada tiro <b>esquenta a mão</b> '
+     '(barra na mira), que esfria 10% a cada 10 s; se encher, gasta <b>2 de mana</b> e esfria de vez. Batendo com o círculo ligado há <b>50%</b> de chance de um '
+     '<b>soco de fogo</b> (+6, põe fogo e empurra). Com dois Fumegantes e as duas mãos livres, atira com as duas. Conta para <b>Mago, Atirador e Lutador</b>.',
+     [note('<a href="fabricacao.html#smoldering-bracelet">Ritual</a>: Bracelete Carmesim no altar com 4 Varas de Blaze, 1 Barra de Blazesteel, '
+           '2 Essências de Blaze e 1 Orbe de Mana (10.000 de energia).')]),
+    ('magicblocks:wind_bracelet', 'O <b>Bracelete do Vento</b> (por enquanto só no criativo): de mão vazia, <b>segurar o direito</b> solta um vento contínuo que empurra tudo '
+     'para onde você mira, sem dano (1 de mana a cada 5 s); o <b>esquerdo</b> dá uma rajada para a frente que joga <b>você</b> para trás. Depois do impulso você não '
+     'leva dano de queda por alguns segundos.', []),
+    ('magicblocks:infernal_mage_robe', 'A <b>Armadura de Mago Infernal</b>: chapéu de aba larga com borlas, gola em camadas, mangas de sino e saia em 3 camadas, com peças '
+     'de metal escuro. Defesa de <b>diamante</b>. O <b>conjunto completo</b> dá <b>+4 de mana máxima</b>, <b>Resistência ao Fogo</b> e <b>+10% de dano de fogo</b> '
+     '(e as hastes de blaze aparecem).',
+     [note('A <b>Malha de Blazesteel</b> (Tecido de Mago + Barra de Blazesteel, sem forma) é o material; as peças também levam Tecido Mágico Selvagem.'),
+      crafting('blazesteel_mesh'), crafting('infernal_mage_hat'), crafting('infernal_mage_robe'), crafting('infernal_mage_pants'), crafting('infernal_mage_boots')]),
+    ('magicblocks:manilium_sorcerer_coat', 'A <b>Armadura de Feiticeiro de Manilium</b>: sobretudo comprido com acabamentos verde-água, chapéu de ponta caída e o círculo mágico. '
+     'Defesa de <b>netherita</b>. O <b>conjunto completo</b>: imune ao void, mana volta <b>25% mais rápido</b>, <b>+5% de dano mágico</b>, <b>-35% de dano mágico recebido</b>, '
+     'feitiços vão <b>25% mais longe</b> e um <b>campo de força</b> que bloqueia um golpe e recarrega em 10 s (contorno azul nos ícones quando está pronto).',
+     [note('O <b>Tecido de Manilium</b> sai do <a href="fabricacao.html#manilium-cloth">ritual</a>: Barra de Netherita no altar com Tecido de Mago, Linha de Mana e '
+           'Essência de Mana. Cada peça é a de <b>netherita</b> + Tecido de Manilium na <b>mesa de ferraria</b> com o molde de Manilium.'),
+      smithing3('magicblocks:manilium_upgrade_smithing_template', 'minecraft:netherite_chestplate', 'magicblocks:manilium_cloth', 'magicblocks:manilium_sorcerer_coat')]),
+])
+
+for _lst in (ARMAS,):   # textos que mudaram no Magic Update
+    for _i, _e in enumerate(_lst):
+        if _e[0] == 'magicblocks:death_scythe':
+            _lst[_i] = (_e[0], 'A <b>Foice da Morte</b> fica entre a lança e a espada: <b>25 de dano</b>, do tamanho de uma lança, com a lâmina lá na frente. '
+                        'Cada golpe seca a vida do alvo (<b>Wither por 3 s</b>); matar colhe a alma, <b>cura 2 corações</b> e devolve <b>3% da durabilidade</b> '
+                        '(10% num chefe). Conta como espada e como lança (<b>Guerreiro e Lanceiro</b>). Na Mesa de Maestria ela não abre árvore: abre só o espaço '
+                        'de habilidade, onde vai uma habilidade que você já aprendeu nas árvores da <b>Espada</b> ou da <b>Lança</b>.', _e[2])
+        elif _e[0] == 'magicblocks:celestial_bracelet':
+            _lst[_i] = (_e[0], _e[1] + ' <b>Modo guarda</b>: com espada, machado ou lança na mão e a outra mão livre, <b>Shift + segurar o direito</b> ergue o '
+                        'escudo pequeno na outra mão (conta como escudo para as classes de escudo).', _e[2])
+
+import dados_criaturas
+dados_criaturas.CRIATURAS_DADOS.extend([
+    dict(key='harpia', name='Harpia', egg='harpy_spawn_egg', model=None, loot='harpy',
+         spawn='<b>Nativa</b>: anda pelo <a href="estruturas.html#reino-das-nuvens">Reino das Nuvens</a> e renasce 10 minutos depois de morrer. '
+               '<b>Selvagem</b>: voa pelo mundo, rodeando no ar.',
+         desc='30 de vida. Toda <b>rajada</b> mostra antes uma faixa vermelha no chão (aviso) e só sai depois: dá para desviar. A harpia cansa a cada 2 rajadas. '
+              'As nativas defendem o reino dos monstros, enxergam através das paredes e avisam as outras; as selvagens atacam o jogador sozinhas. '
+              'Quebrar um <b>Ovo de Harpia</b> deixa bravas as harpias em volta.'),
+    dict(key='rainha-das-harpias', name='Rainha das Harpias (chefe)', egg='harpy_queen_spawn_egg', model=None,
+         spawn='No trono do palácio do <a href="estruturas.html#reino-das-nuvens">Reino das Nuvens</a>; as provas são na arena atrás dele.',
+         desc='Treinadora do reino, com as <b>Provas do Céu</b>: <b>1.</b> Defesa do Ninho (a pé, 3 minutos de ondas de monstros); <b>2.</b> Corrida de Aros '
+              '(25 aros em volta da cidade; a primeira vez dá o <b>Colar da Harpia</b>); <b>3.</b> Tempestade (fique dentro do círculo enquanto as rajadas tentam '
+              'te jogar para fora); <b>4.</b> Duelo no ar com barra de chefe (5.000 de vida): na metade vira a fase aérea, e no golpe final você corre pela coroa. '
+              'A primeira vitória dá a <b>Crina de Harpia</b>. Depois dá para pedir revanche.',
+         drops=[('magicblocks:harpy_necklace', '1', 'Corrida de Aros (1ª vez)'), ('magicblocks:harpy_mane', '1', 'duelo (1ª vitória)')]),
+    dict(key='harpia-viajante', name='Harpia Viajante', egg='traveler_harpy_spawn_egg', model=None,
+         spawn='Aparece de vez em quando perto de um jogador no mundo normal, como o Vendedor Ambulante, e vai embora depois de uns 40 minutos.',
+         desc='Mensageira que troca coisas do céu por <b>Baga-de-Nuvem</b>: Cirrita Bruta (24), Cristal de Cirrita (12), Nuvens, Flores e Folhas Celestes, '
+              'poção, Ovo de Harpia (20) e a <b>Rota do Vento</b> (32). Em algumas visitas vende a <b>Pena do Viajante</b>. Se apanhar, foge e não volta naquela visita.'),
+    dict(key='harpia-renegada', name='Harpia Renegada', egg='renegade_harpy_spawn_egg', model=None, loot='harpy',
+         spawn='No <a href="estruturas.html#ninho-das-renegadas">Ninho das Renegadas</a>, no topo dos picos irregulares, congelados e pedregosos.',
+         desc='Harpias brancas com detalhes vermelhos que largaram o Reino das Nuvens. <b>Neutras</b>: defendem o ninho dos monstros e revidam se apanharem. '
+              'Provocam quem passa usando a Crina da Rainha.'),
+    dict(key='treinadora-renegada', name='Treinadora Renegada', egg='renegade_trainer_spawn_egg', model=None,
+         spawn='No <a href="estruturas.html#ninho-das-renegadas">Ninho das Renegadas</a>.',
+         desc='Dá três treinos de harpia (precisa do Colar da Harpia): <b>Caçada no Penhasco</b> (mergulhe nos 6 alvos da encosta em 90 s) ensina o '
+              '<b>Grito da Tempestade</b>; <b>Argolas do Pico</b> (8 argolas em ordem em 50 s) ensina a <b>Coroa de Vento</b>; <b>Duelo no Pico</b> (200 de vida; ela cansa '
+              'a cada 2 ataques e você perde se cair a 6 de vida) ensina as <b>Asas de Comando</b> e libera a <b>Forma Renegada</b>. Depois, revanche sem prêmio.'),
+    dict(key='salamandra-de-vidro', name='Salamandra de Vidro', egg='glass_salamander_spawn_egg', model=None,
+         spawn='<b>Lagos de Lava</b> (Nether), andando sobre a lava.',
+         desc='Lagarto de vidro vulcânico com o fogo aparecendo por dentro (20 de vida). <b>Neutra</b>: só ataca quem bate nela. Com água (balde, poção de água '
+              'ou entrando na água) vira <b>estátua de obsidiana</b> por 10 s: não anda, não apanha, e a picareta tira até 3 vidros dela.'),
+    dict(key='garca-de-cinzas', name='Garça de Cinzas', egg='ash_heron_spawn_egg', model=None, loot='ash_heron',
+         spawn='<b>Lagos de Lava</b> (Nether), dentro dos lagos rasos.',
+         desc='Ave alta de pernas de basalto que pesca na lava (12 de vida). <b>Pacífica</b>: se alguém chega perto sem se agachar, ou se apanha, levanta voo '
+              'soltando cinza e pousa uns 3 s depois.'),
+    dict(key='borbulha', name='Borbulha', egg='lava_bubble_spawn_egg', model=None, loot='lava_bubble',
+         spawn='<b>Lagos de Lava</b> (Nether): nasce em bando quando um gêiser entra em erupção, ou sobre a lava.',
+         desc='Bolha de lava viva (6 de vida) que anda aos pulos, até por cima da lava. Perto do alvo, <b>estoura</b>: queima, empurra e acende o chão em volta. '
+              'Estourando não deixa nada; derrubada antes, solta Creme de Magma e Brasa Viva.'),
+])
 
 # ---- Reorganização das abas (Magic Update 22-12): Dimensões ganha a Forja Primordial, o Nether e o Vazio;
 # Blocos Mágicos vira uma seção de Blocos; Classes e Estruturas são abas novas.
@@ -1784,8 +1937,9 @@ PAGES = [
 
 # Abas do topo, na ordem da reorganização; as secundárias ficam depois, menores.
 TABS = [('recursos', 'Recursos'), ('blocos', 'Blocos'), ('classes', 'Classes'), ('armas-e-armaduras', 'Armas e Armaduras'),
-        ('criaturas', 'Criaturas'), ('dimensoes', 'Dimensões'), ('estruturas', 'Estruturas'), ('integracoes', 'Integrações')]
-TABS_MINOR = [('rituais', 'Rituais'), ('infusor', 'Infusor'), ('sets', 'Sets'), ('balanceamento', 'Balanceamento')]
+        ('criaturas', 'Criaturas'), ('dimensoes', 'Dimensões'), ('estruturas', 'Estruturas'), ('fabricacao', 'Fabricação'),
+        ('integracoes', 'Integrações')]
+TABS_MINOR = [('sets', 'Sets'), ('balanceamento', 'Balanceamento')]
 
 # ===================================================================== html
 
@@ -2063,7 +2217,7 @@ def rituals_page():
     body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
             '<div class="side-list">%s</div></aside><main><h1>Rituais</h1><p class="sub">Todos os rituais do Altar, vistos de cima: '
             'cada item aparece em cima do pedestal onde vai.</p>%s%s</main></div>') % (side, intro, cards)
-    return page('Rituais', body, 'rituais')
+    return side, intro, cards
 
 
 # ===================================================================== infusor (aba propria)
@@ -2157,6 +2311,22 @@ RITUAIS.extend([
      ['minecraft:golden_apple', 'minecraft:golden_apple', 'magicblocks:mana_fruit', 'minecraft:potion'], 8000,
      'magicblocks:light_bracelet', 'Cria o <a href="armas-e-armaduras.html#light-bracelet">Bracelete de Luz</a>.', 'A poção é de <b>Cura Instantânea II</b>.'),
 ])
+RITUAIS.extend([
+    ('blade_bracelet', 'Bracelete de Lâminas', 'magicblocks:blazesteel_ring', ['magicblocks:mana_essence'] * 4,
+     ['minecraft:diamond_sword', 'minecraft:diamond_sword'], 8000,
+     'magicblocks:blade_bracelet', 'Cria o <a href="armas-e-armaduras.html#blade-bracelet">Bracelete de Lâminas</a>.', 'Só 2 pedestais diagonais são usados.'),
+    ('portal_bracelet', 'Bracelete de Portais', 'magicblocks:blazesteel_ring',
+     ['magicblocks:mana_essence', 'magicblocks:mana_essence', 'minecraft:ender_pearl', 'minecraft:ender_pearl'],
+     ['minecraft:obsidian', 'minecraft:obsidian', 'magicblocks:teleport_crystal', 'magicblocks:soul_mirror_shard'], 8000,
+     'magicblocks:portal_bracelet', 'Cria o <a href="armas-e-armaduras.html#portal-bracelet">Bracelete de Portais</a>.', ''),
+    ('smoldering_bracelet', 'Bracelete Fumegante', 'magicblocks:crimson_bracelet', ['minecraft:blaze_rod'] * 4,
+     ['magicblocks:blazesteel_ingot', 'magicblocks:blaze_essence', 'magicblocks:blaze_essence', 'magicblocks:mana_orb'], 10000,
+     'magicblocks:smoldering_bracelet', 'Evolui o Carmesim no <a href="armas-e-armaduras.html#smoldering-bracelet">Bracelete Fumegante</a>.', ''),
+    ('manilium_cloth', 'Tecido de Manilium', 'minecraft:netherite_ingot',
+     ['magicblocks:mage_cloth', 'magicblocks:mana_thread', 'magicblocks:mana_essence'], None, 12000,
+     'magicblocks:manilium_cloth', 'Cria o <b>Tecido de Manilium</b>, material da Armadura de Feiticeiro.', 'Só 3 pedestais: o quarto fica vazio.'),
+])
+
 INFUSOES.extend([
     ('blazesteel', 'Barra de Blazesteel', 'minecraft:iron_ingot', 'magicblocks:blaze_essence', 'magicblocks:blazesteel_ingot', 15,
      'A barra de ferro vira uma <b>Barra de Blazesteel</b>.', 'A Essência de Blaze é um drop raro do Blaze.'),
@@ -2209,7 +2379,27 @@ def infuser_page():
     body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
             '<div class="side-list">%s</div></aside><main><h1>Nature Infuser</h1><p class="sub">Todas as receitas do Infusor, como '
             'aparecem na tela dele: entrada em cima, catalisador embaixo e o resultado à direita.</p>%s%s</main></div>') % (side, intro, cards)
-    return page('Infusor', body, 'infusor')
+    return side, intro, cards
+
+
+def crafting_page():
+    """Aba Fabricação: Rituais e Infusor, cada um na sua sub-aba."""
+    r_side, r_intro, r_cards = rituals_page()
+    i_side, i_intro, i_cards = infuser_page()
+    tabs = [('fab-rituais', 'Rituais'), ('fab-infusor', 'Infusor')]
+    side = ('<div class="side-sep first">Rituais</div><a href="#fab-rituais"><img src="%s" alt="">Como montar o altar</a>%s'
+            '<div class="side-sep">Infusor</div><a href="#fab-infusor"><img src="%s" alt="">Como usar o infusor</a>%s') % (
+        _safe_icon('magicblocks:ritual_altar'), r_side, _safe_icon('magicblocks:nature_workbench'), i_side)
+    panes = ('<section class="subpane" data-pane-id="fab-rituais"><article class="entry" id="fab-rituais" data-name="altar de rituais">'
+             '<h3>Altar de Rituais</h3><p>Todos os rituais do Altar, vistos de cima: cada item aparece em cima do pedestal onde vai.</p>%s</article>%s</section>'
+             '<section class="subpane" data-pane-id="fab-infusor"><article class="entry" id="fab-infusor" data-name="nature infuser">'
+             '<h3>Nature Infuser</h3><p>Todas as receitas do Infusor, como aparecem na tela dele: entrada em cima, catalisador embaixo e o resultado à direita.</p>%s</article>%s</section>') % (
+        r_intro, r_cards, i_intro, i_cards)
+    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+            '<div class="side-list">%s</div></aside><main><h1>Fabricação</h1><p class="sub">O que se faz fora da bancada: os <b>rituais</b> do '
+            'Altar e as receitas do <b>Nature Infuser</b>. (As receitas de bancada aparecem em cada item da wiki.)</p>%s%s</main></div>') % (
+        side, _subtabs(tabs), panes)
+    return page('Fabricação', body, 'fabricacao')
 
 
 # ===================================================================== integracoes (aba propria)
@@ -2341,9 +2531,9 @@ def _where_index():
                 out.setdefault(html.unescape(n), (slug + '.html', key))
     for rid, nome, cat, cross, diag, energy, res, *_ in RITUAIS:
         if res:
-            out.setdefault(name(res), ('rituais.html', rid))
+            out.setdefault(name(res), ('fabricacao.html', rid))
     for key, nome, inp, cat, res, *_ in INFUSOES:
-        out.setdefault(name(res), ('infusor.html', key))
+        out.setdefault(name(res), ('fabricacao.html', key))
     return out
 
 
@@ -2638,8 +2828,27 @@ HOME_TOPICS = [
     ('criaturas', 'Criaturas', 'Modelos 3D, onde aparecem e o que soltam.', None),
     ('dimensoes', 'Dimensões', 'Forja Primordial, Nether e o Vazio.', [d['icon'] for d in dados_mundo.DIMENSOES]),
     ('estruturas', 'Estruturas', 'Torres, aldeias, arenas e covis pelo mundo.', [e['icon'] for e in dados_mundo.ESTRUTURAS[:5]]),
+    ('fabricacao', 'Fabricação', 'Rituais do Altar e receitas do Nature Infuser.', ['magicblocks:mana_orb', 'magicblocks:blazesteel_ingot', 'magicblocks:smoldering_bracelet', 'magicblocks:portal_bracelet', 'magicblocks:manilium_cloth']),
     ('integracoes', 'Integrações', 'JEI, Tinkers, Silent Gear e Curios.', ['minecraft:book']),
 ]
+
+
+HOME_NEWS = [
+    ('estruturas.html#reino-das-nuvens', 'magicblocks:cloud_block', 'Reino das Nuvens', 'Ilhas no céu do mundo, a pelo menos 2000 blocos uma da outra'),
+    ('criaturas.html#rainha-das-harpias', 'magicblocks:harpy_queen_spawn_egg', 'Rainha das Harpias', 'As Provas do Céu, o Colar da Harpia e a Crina'),
+    ('criaturas.html#treinadora-renegada', 'magicblocks:renegade_harpy_spawn_egg', 'Harpias Renegadas', 'O Ninho nos picos e três treinos de harpia'),
+    ('dimensoes.html#dim-nether', 'magicblocks:ember_flower', 'Lagos de Lava', 'Bioma do Nether com gêiseres, garças, salamandras e borbulhas'),
+    ('armas-e-armaduras.html#smoldering-bracelet', 'magicblocks:smoldering_bracelet', 'Braceletes novos', 'Fumegante, Lâminas, Portais e o modo guarda do Celeste'),
+    ('armas-e-armaduras.html#manilium-sorcerer-coat', 'magicblocks:manilium_sorcerer_coat', 'Armaduras de mago', 'Mago Infernal e Feiticeiro de Manilium'),
+    ('armas-e-armaduras.html#death-scythe', 'magicblocks:death_scythe', 'Foice da Morte nova', '25 de dano, do tamanho de uma lança, conta como espada e lança'),
+    ('recursos.html#cirrita-ingot', 'magicblocks:cirrita_ingot', 'Cirrita', 'O metal do céu e as ferramentas de Cirrita'),
+]
+
+
+def news():
+    items = ''.join('<a class="drop" href="%s">%s<div><b>%s</b><span>%s</span></div></a>' % (href, _safe_slot(i), html.escape(t), html.escape(d))
+                    for href, i, t, d in HOME_NEWS)
+    return '<section class="news"><h2>Novidades</h2><div class="drop-list">%s</div></section>' % items
 
 
 def home():
@@ -2656,9 +2865,9 @@ def home():
             '<p class="lead">A wiki oficial do <b>Magic &amp; Blocks</b>: blocos mágicos que flutuam na mão, mana, o Nature Infuser, '
             'equipamento de Manilium, magos e muito mais para Minecraft 1.20.1 (Forge).</p>'
             '<div class="pills"><span>Minecraft 1.20.1</span><span>Forge 47</span><span><a href="integracoes.html">JEI, Tinkers, Silent Gear e Curios</a></span><span>PT-BR / EN</span></div>'
-            '<div class="topics">%s</div>'
+            '%s<div class="topics">%s</div>'
             '<section class="support"><h2>Apoie o mod</h2><p>Curtiu? Seu apoio ajuda a criar novos blocos, criaturas e atualizações.</p>'
-            '<a class="btn" href="%s" target="_blank" rel="noopener">&#10084; Apoiar pelo LivePix</a></section></main>') % (cards, SUPPORT)
+            '<a class="btn" href="%s" target="_blank" rel="noopener">&#10084; Apoiar pelo LivePix</a></section></main>') % (news(), cards, SUPPORT)
     return page('Início', body)
 
 
@@ -2873,8 +3082,9 @@ write('o-vazio.html', redirect('dimensoes.html'))
 write('blocos-magicos.html', redirect('blocos.html'))
 write('sets.html', sets_page())
 write('balanceamento.html', balance_page())
-write('rituais.html', rituals_page())
-write('infusor.html', infuser_page())
+write('fabricacao.html', crafting_page())
+write('rituais.html', redirect('fabricacao.html'))
+write('infusor.html', redirect('fabricacao.html'))
 write('integracoes.html', integrations_page())
 
 if MISSING_RECIPES:
