@@ -1535,6 +1535,7 @@ ICON_BUILDERS.update({'magicblocks:%s_shield' % _m: (lambda _m=_m: shield_icon(_
 ICON_BUILDERS.update({
     'magicblocks:cappy_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x8C, 0x5A, 0x2E)), vtex('item/spawn_egg_overlay'), (0x3F, 0x7A, 0x4A))),
     'magicblocks:penitent_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x2E, 0x3A, 0x4A)), vtex('item/spawn_egg_overlay'), (0x7F, 0xE3, 0xF0))),
+    'magicblocks:renegade_harpy_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0xED, 0xEF, 0xF3)), vtex('item/spawn_egg_overlay'), (0xC0, 0x28, 0x1F))),
     'magicblocks:jailer_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x1B, 0x1F, 0x26)), vtex('item/spawn_egg_overlay'), (0x5A, 0xA9, 0xC8))),
     'magicblocks:wyvern_king_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (0x0C, 0x06, 0x14)), vtex('item/spawn_egg_overlay'), (0xA0, 0x51, 0xFF))),
     'magicblocks:dragon_cannon': lambda: flat(mtex('item/dragon_cannon_icon')),
@@ -1745,14 +1746,46 @@ for _lst in (ARMAS, RECURSOS):   # textos que mudaram na 1.0.298 e depois
 
 
 
+# ---- Reorganização das abas (Magic Update 22-12): Dimensões ganha a Forja Primordial, o Nether e o Vazio;
+# Blocos Mágicos vira uma seção de Blocos; Classes e Estruturas são abas novas.
+import dados_mundo
+
+FORJA_IDS = ['magicblocks:ember_heart', 'magicblocks:dwarf_spawn_egg', 'magicblocks:dense_log', 'magicblocks:forgestone_bricks']
+NETHER_IDS = ['magicblocks:penitent_spawn_egg', 'magicblocks:soul_altar']
+LAVA_ENTRY = ('magicblocks:ember_flower',
+              'Os <b>Lagos de Lava</b> são um bioma do Nether: uma megaplanície de lagos rasos de lava com trilhas de crosta resfriada, '
+              '<b>pilares de basalto</b> até o teto e <b>costelas gigantes</b> meio afundadas. Na beira dos lagos, na pedra-negra, no basalto e '
+              'no magma, nascem as <b>Flores de Brasa</b>, laranja e brilhantes.',
+              [table([('Gêiser de Lava', 'Boca de pedra-negra que fumega sem parar; de tempos em tempos <b>ronca</b> (aviso) e, 1,5 s depois, cospe uma '
+                       'coluna de lava. Quem estiver em cima voa e pega fogo. Quando um lago ferve, nascem Borbulhas.'),
+                      ('Garça de Cinzas', 'Ave alta de pernas de basalto que anda nos lagos rasos e pesca na lava. Pacífica: se você chegar perto sem '
+                       'se agachar (ou bater nela), levanta voo soltando cinza e pousa logo depois.'),
+                      ('Salamandra de Vidro', 'Lagarto de vidro vulcânico que anda sobre a lava. Neutra. Com água (balde, poção de água ou entrando '
+                       'na água) vira estátua de obsidiana por 10 s, e a picareta tira até 3 vidros dela.'),
+                      ('Borbulha', 'Bolha de lava viva que anda aos pulos, até por cima da lava, e estoura perto do alvo: queima, empurra e acende o '
+                       'chão. Derrubada antes de estourar, solta Creme de Magma e Brasa Viva.')], head=('', 'Como é'))])
+ARMAS.extend([e for e in VAZIO if e[0] == 'minecraft:glass'])
+DIM_ENTRIES = {
+    'forja-primordial': [e for e in VAZIO if e[0] in FORJA_IDS],
+    'nether': [e for e in CRIATURAS if e[0] in NETHER_IDS] + [LAVA_ENTRY],
+    'o-vazio': [e for e in VAZIO if e[0] not in FORJA_IDS and e[0] != 'minecraft:glass'],
+}
+CRIATURAS[:] = [e for e in CRIATURAS if e[0] not in NETHER_IDS]
+DIMENSOES = [e for d in dados_mundo.DIMENSOES for e in DIM_ENTRIES[d['key']]]
+N_BLOCOS = len(BLOCOS)
+
 PAGES = [
     ('recursos', 'Recursos', 'Materiais, essências e itens úteis.', RECURSOS),
-    ('blocos', 'Blocos', 'Blocos que você coloca no mundo.', BLOCOS),
-    ('blocos-magicos', 'Blocos Mágicos', 'Blocos que flutuam na mão e dão poderes elementais.', MAGICOS),
-    ('armas-e-armaduras', 'Armas e Armaduras', 'Ferramentas Instáveis, o equipamento de Manilium e o Talismã dos Blocos.', ARMAS),
-    ('o-vazio', 'O Vazio', 'A dimensão embaixo do mundo: ilhas, minérios, criaturas, A Forja e o Leviatã.', VAZIO),
-    ('criaturas', 'Criaturas', 'Espíritos Elementais, a Torre Arcana, a Masmorra, a Lua Roxa e os Atributos.', CRIATURAS),
+    ('blocos', 'Blocos', 'Blocos que você coloca no mundo e os Blocos Mágicos, que flutuam na mão e dão poderes elementais.', BLOCOS + MAGICOS),
+    ('armas-e-armaduras', 'Armas e Armaduras', 'Sets de armadura, armas, ferramentas e equipamentos.', ARMAS),
+    ('criaturas', 'Criaturas', 'Cada criatura com o modelo 3D, onde aparece e o que solta; eventos e mecânicas.', CRIATURAS),
+    ('dimensoes', 'Dimensões', 'Forja Primordial, os biomas novos do Nether e o Vazio: como entrar, biomas e criaturas.', DIMENSOES),
 ]
+
+# Abas do topo, na ordem da reorganização; as secundárias ficam depois, menores.
+TABS = [('recursos', 'Recursos'), ('blocos', 'Blocos'), ('classes', 'Classes'), ('armas-e-armaduras', 'Armas e Armaduras'),
+        ('criaturas', 'Criaturas'), ('dimensoes', 'Dimensões'), ('estruturas', 'Estruturas'), ('integracoes', 'Integrações')]
+TABS_MINOR = [('rituais', 'Rituais'), ('infusor', 'Infusor'), ('sets', 'Sets'), ('balanceamento', 'Balanceamento')]
 
 # ===================================================================== html
 
@@ -1792,8 +1825,10 @@ def display_name(item_id):
 
 
 def topbar(active):
-    tabs = ''.join('<a href="%s.html"%s>%s</a>' % (slug, ' class="on"' if slug == active else '', title)
-                   for slug, title, _, _ in PAGES) + ('<a href="sets.html"%s>Sets</a>' % (' class="on"' if active == 'sets' else '')) + ('<a href="rituais.html"%s>Rituais</a>' % (' class="on"' if active == 'rituais' else '')) + ('<a href="infusor.html"%s>Infusor</a>' % (' class="on"' if active == 'infusor' else '')) + ('<a href="integracoes.html"%s>Integrações</a>' % (' class="on"' if active == 'integracoes' else '')) + ('<a href="balanceamento.html"%s>Balanceamento</a>' % (' class="on"' if active == 'balanceamento' else ''))
+    def link(slug, title, cls=''):
+        c = ' '.join(x for x in (cls, 'on' if slug == active else '') if x)
+        return '<a href="%s.html"%s>%s</a>' % (slug, ' class="%s"' % c if c else '', title)
+    tabs = ''.join(link(s_, t) for s_, t in TABS) + '<span class="tabs-sep"></span>' + ''.join(link(s_, t, 'minor') for s_, t in TABS_MINOR)
     return ('<header class="top"><a class="brand" href="index.html"><img src="img/logo.png" alt="">Magic &amp; Blocks <small>wiki</small></a>'
             '<nav class="tabs">%s</nav><a class="btn small" href="%s" target="_blank" rel="noopener">&#10084; Apoiar</a></header>') % (tabs, SUPPORT)
 
@@ -1853,10 +1888,15 @@ def category_page(slug, title, subtitle, entries):
                   '<div><h3>%s</h3><p>%s</p></div></div>%s</article>') % (
             k, html.escape(t.lower()), icon(item_id), html.escape(t), intro, ''.join(extras))
     extra_top = ''
-    if slug == 'blocos-magicos':
-        extra_top = ('<div class="callout"><b>Mana:</b> você tem 10 de mana (o orbe entre a vida e a fome), que recupera 1 a cada '
-                     '2 minutos. Cada poder gasta um pouco (veja a coluna "Mana"). Sem mana, o '
-                     '<a href="recursos.html#soul-converter">Conversor de Almas</a> paga com XP.</div>')
+    if slug == 'blocos':
+        # a partir de N_BLOCOS começam os Blocos Mágicos (antiga aba própria)
+        magic_head = ('<h2 class="sec" id="blocos-magicos">Blocos Mágicos</h2><div class="callout"><b>Mana:</b> você tem 10 de mana (o orbe entre a vida e a fome), '
+                      'que recupera 1 a cada 2 minutos. Cada poder gasta um pouco (veja a coluna "Mana"). Sem mana, o '
+                      '<a href="recursos.html#soul-converter">Conversor de Almas</a> paga com XP.</div>')
+        sides = side.split('</a>')
+        side = '<div class="side-sep first">Blocos</div>' + '</a>'.join(sides[:N_BLOCOS]) + '</a><div class="side-sep">Blocos Mágicos</div>' + '</a>'.join(sides[N_BLOCOS:])
+        arts = cards.split('</article>')
+        cards = '</article>'.join(arts[:N_BLOCOS]) + '</article>' + magic_head + '</article>'.join(arts[N_BLOCOS:])
     body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
             '<div class="side-list">%s</div></aside><main><h1>%s</h1><p class="sub">%s</p>%s%s</main></div>') % (
         side, title, subtitle, extra_top, cards)
@@ -2590,12 +2630,28 @@ def creatures_page():
     return page('Criaturas', body, 'criaturas')
 
 
+HOME_TOPICS = [
+    ('recursos', 'Recursos', 'Materiais, essências e itens úteis.', None),
+    ('blocos', 'Blocos', 'Blocos do mundo e os Blocos Mágicos que flutuam na mão.', None),
+    ('classes', 'Classes', 'As 8 classes e os itens de cada uma.', ['magicblocks:apprentice_wand', 'minecraft:iron_sword', 'magicblocks:iron_spear', 'magicblocks:iron_dagger', 'magicblocks:iron_gauntlet']),
+    ('armas-e-armaduras', 'Armas e Armaduras', 'Sets, armas, ferramentas e equipamentos.', None),
+    ('criaturas', 'Criaturas', 'Modelos 3D, onde aparecem e o que soltam.', None),
+    ('dimensoes', 'Dimensões', 'Forja Primordial, Nether e o Vazio.', [d['icon'] for d in dados_mundo.DIMENSOES]),
+    ('estruturas', 'Estruturas', 'Torres, aldeias, arenas e covis pelo mundo.', [e['icon'] for e in dados_mundo.ESTRUTURAS[:5]]),
+    ('integracoes', 'Integrações', 'JEI, Tinkers, Silent Gear e Curios.', ['minecraft:book']),
+]
+
+
 def home():
+    pages = {slug: entries for slug, _, _, entries in PAGES}
     cards = ''
-    for slug, title, sub, entries in PAGES:
-        icons = ''.join('<img src="%s" alt="">' % icon(i) for i, _, _ in entries[:5])
-        cards += '<a class="topic" href="%s.html"><div class="icons">%s</div><h3>%s</h3><p>%s</p><span>%d páginas &rarr;</span></a>' % (
-            slug, icons, title, sub, len(entries))
+    for slug, title, sub, ic in HOME_TOPICS:
+        ids = ic or [i for i, _, _ in pages.get(slug, [])[:5]] or ['magicblocks:mana_orb']
+        icons = ''.join('<img src="%s" alt="">' % icon(i) for i in ids[:5])
+        count = len(pages[slug]) if slug in pages else None
+        more = '%d páginas &rarr;' % count if count else 'Abrir &rarr;'
+        cards += '<a class="topic" href="%s.html"><div class="icons">%s</div><h3>%s</h3><p>%s</p><span>%s</span></a>' % (
+            slug, icons, title, sub, more)
     body = ('<main class="home"><img class="logo" src="img/logo.png" alt="Magic & Blocks">'
             '<p class="lead">A wiki oficial do <b>Magic &amp; Blocks</b>: blocos mágicos que flutuam na mão, mana, o Nature Infuser, '
             'equipamento de Manilium, magos e muito mais para Minecraft 1.20.1 (Forge).</p>'
@@ -2606,6 +2662,196 @@ def home():
     return page('Início', body)
 
 
+# ===================================================================== classes, dimensões e estruturas (abas novas)
+
+CLASS_ORDER = ['guerreiro', 'barbaro', 'lanceiro', 'ladino', 'lutador', 'explorador', 'atirador', 'mago']
+CLASS_NOTES = {
+    'guerreiro': 'A Foice da Morte também conta (é das classes Guerreiro e Lanceiro).',
+    'barbaro': '',
+    'lanceiro': 'O Bracelete Celeste também conta: com espada, machado ou lança na mão, Shift + segurar o direito ergue o escudo pequeno na segunda mão.',
+    'ladino': '',
+    'lutador': 'O Bracelete Fumegante também conta, e funciona junto com a manopla (só o soco).',
+    'explorador': '',
+    'atirador': 'O Bracelete Carmesim e o Bracelete Fumegante também contam.',
+    'mago': 'Todos os braceletes contam como arma do Mago (ligados, de mão vazia). As armaduras de Mago, Infernal e de Feiticeiro dão bônus aos itens do Mago.',
+}
+SHIELD_CLASSES = ('guerreiro', 'barbaro', 'lanceiro')
+_GUNS = ('bow', 'crossbow', 'revolver', 'pistol', 'rifle', 'shotgun', 'blowpipe', 'cannon', 'slingshot')
+
+
+def _mod_items():
+    """Ids dos itens do mod que têm nome (item.* ou block.* no pt_br), sem ícones de habilidade e ovos."""
+    out = []
+    for k in LANG:
+        m = re.match(r'^(item|block)\.magicblocks\.([a-z0-9_]+)$', k)
+        if m and not m.group(2).startswith('skill_icon') and not m.group(2).endswith('_spawn_egg'):
+            iid = 'magicblocks:' + m.group(2)
+            if iid not in out:
+                out.append(iid)
+    return out
+
+
+def class_items(cls, items, magic_ids):
+    def p(i):
+        return i.split(':')[1]
+    sel = []
+    for i in items:
+        n = p(i)
+        ok = False
+        if cls == 'guerreiro':
+            ok = n.endswith('_sword') or n in ('ronin_katana', 'goblin_greatsword', 'death_scythe')
+        elif cls == 'barbaro':
+            ok = (n.endswith('_axe') and not n.endswith('pickaxe')) or n.endswith('_battleaxe')
+        elif cls == 'lanceiro':
+            ok = n.endswith('_spear') or n in ('death_scythe', 'celestial_bracelet')
+        elif cls == 'ladino':
+            ok = n.endswith('_dagger')
+        elif cls == 'lutador':
+            ok = n.endswith('_gauntlet') or n in ('werewolf_glove', 'smoldering_bracelet')
+        elif cls == 'explorador':
+            ok = n.endswith('_whip') or n == 'whip'
+        elif cls == 'atirador':
+            ok = any(n == g or n.endswith('_' + g) for g in _GUNS) or n in ('crimson_bracelet', 'smoldering_bracelet')
+        elif cls == 'mago':
+            ok = (i in magic_ids and n.endswith('_block')) or n in ('apprentice_wand', 'ancestral_staff', 'arcane_staff') \
+                or (n.endswith('_bracelet') and n != 'slime_bracelet')
+        if ok and not n.endswith(('_base', '_body', '_cylinder', '_tube', '_frame', '_band', '_pouch', '_icon', '_3d', '_broken')):
+            sel.append(i)
+    return sel
+
+
+def _subtabs(panes):
+    return '<div class="subtabs" role="tablist">%s</div>' % ''.join(
+        '<button type="button" data-pane="%s">%s</button>' % (pid, html.escape(title)) for pid, title in panes)
+
+
+def _safe_slot(item_id):
+    """Slot do item; itens sem textura simples (modelo próprio) ganham o ícone genérico em vez de quebrar a página."""
+    try:
+        return slot(item_id)
+    except Exception:
+        n = html.escape(display_name(item_id))
+        return '<span class="slot" title="%s"><img src="%s" alt="%s"></span>' % (n, icon('magicblocks:mana_orb'), n)
+
+
+def _safe_icon(item_id):
+    try:
+        return icon(item_id)
+    except Exception:
+        return icon('magicblocks:mana_orb')
+
+
+def classes_page():
+    idx = _entry_index()
+    widx = _where_index()
+    items = _mod_items()
+    magic_ids = {i for i, _, _ in MAGICOS}
+    side, panes, tabs = '', '', []
+    for cls in CLASS_ORDER:
+        nome = LANG.get('class.magicblocks.' + cls, cls)
+        weapons = LANG.get('class.magicblocks.%s.weapons' % cls, '')
+        pid = 'classe-' + cls
+        tabs.append((pid, nome))
+        lst = class_items(cls, items, magic_ids)
+        icon_id = lst[0] if lst else 'magicblocks:mana_orb'
+        side += '<a href="#%s"><img src="%s" alt="">%s</a>' % (pid, _safe_icon(icon_id), html.escape(nome))
+        cards = ''
+        for i in lst:
+            href = where(i, idx, widx)
+            txt = _item_text(i, idx)
+            cards += '<%s class="drop"%s>%s<div><b>%s</b><span>%s</span></div></%s>' % (
+                'a' if href else 'div', ' href="%s"' % href if href else '', _safe_slot(i), html.escape(display_name(i)),
+                html.escape(txt), 'a' if href else 'div')
+        shield = ('<p class="tip">Escudos também contam, e com um escudo na mão você leva <b>10% menos dano</b>. '
+                  'Veja os escudos de material em <a href="armas-e-armaduras.html">Armas e Armaduras</a>.</p>') if cls in SHIELD_CLASSES else ''
+        note_ = '<p class="tip">%s</p>' % CLASS_NOTES[cls] if CLASS_NOTES.get(cls) else ''
+        panes += ('<section class="entry subpane" id="%s" data-name="%s"><div class="head"><span class="slot big"><img src="%s" alt=""></span>'
+                  '<div><h3>%s</h3><p><b>+10%% de dano</b> com %s. Clique num item para ver como conseguir.</p></div></div>%s%s'
+                  '<div class="drop-list">%s</div></section>') % (
+            pid, html.escape(nome.lower()), _safe_icon(icon_id), html.escape(nome), html.escape(weapons), note_, shield, cards)
+    intro = ('<div class="callout">A classe é escolhida junto com o <b>kit inicial</b> (o Orbe do Iniciante; todo kit também vem com uma '
+             '<b>Bússola Encantada de Estruturas</b>). Cada classe dá <b>+10%% de dano</b> com as armas dela, incluindo as vanilla e as de outros mods do mesmo tipo. O '
+             '<a href="%s">Orbe do Recomeço</a> deixa trocar de classe.</div>') % (where('magicblocks:class_reset_orb', idx, widx) or 'criaturas.html')
+    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+            '<div class="side-list">%s</div></aside><main><h1>Classes</h1><p class="sub">As 8 classes e os itens de cada uma, com uma breve descrição.</p>'
+            '%s%s%s</main></div>') % (side, intro, _subtabs(tabs), panes)
+    return page('Classes', body, 'classes')
+
+
+def _mob_links(mobs):
+    out = []
+    for nome, key in mobs:
+        out.append('<a href="criaturas.html#%s">%s</a>' % (key, html.escape(nome)) if key else html.escape(nome))
+    return out
+
+
+def _struct_cards(keys):
+    by = {e['key']: e for e in dados_mundo.ESTRUTURAS}
+    return '<div class="drop-list">%s</div>' % ''.join(
+        '<a class="drop" href="estruturas.html#%s">%s<div><b>%s</b><span>%s</span></div></a>' % (
+            k, _safe_slot(by[k]['icon']), html.escape(by[k]['name']), html.escape(_plain(by[k]['where']))) for k in keys)
+
+
+def dimensions_page():
+    keys_all = entry_keys(DIMENSOES)
+    side, panes, tabs = '', '', []
+    pos = 0
+    for d in dados_mundo.DIMENSOES:
+        ents = DIM_ENTRIES[d['key']]
+        keys = keys_all[pos:pos + len(ents)]
+        pos += len(ents)
+        pid = 'dim-' + d['key']
+        tabs.append((pid, d['name']))
+        side += '<div class="side-sep">%s</div><a href="#%s"><img src="%s" alt="">Como entrar e biomas</a>' % (html.escape(d['name']), pid, _safe_icon(d['icon']))
+        rows = table([('<b>%s</b>' % html.escape(b), desc, ', '.join(_mob_links(mobs))) for b, desc, mobs in d['biomes']],
+                     head=('Bioma', 'Como é', 'Criaturas'))
+        overview = ('<article class="entry" id="%s" data-name="%s"><div class="head"><span class="slot big"><img src="%s" alt=""></span>'
+                    '<div><h3>%s</h3><p>%s</p></div></div><h4>Como entrar</h4><p>%s</p><h4>Biomas e criaturas</h4>'
+                    '%s%s<h4>Estruturas</h4>%s</article>') % (
+            pid, html.escape(d['name'].lower()), _safe_icon(d['icon']), html.escape(d['name']), d['about'], d['enter'], rows,
+            '<p class="tip">%s</p>' % d['extra'] if d.get('extra') else '', _struct_cards(d['structures']))
+        titles = [entry_title(i, intro, k != anchor(i)) for k, (i, intro, _) in zip(keys, ents)]
+        side += ''.join('<a href="#%s"><img src="%s" alt="">%s</a>' % (k, icon(i), html.escape(t)) for k, t, (i, _, _) in zip(keys, titles, ents))
+        cards = ''.join(('<article class="entry" id="%s" data-name="%s"><div class="head"><span class="slot big"><img src="%s" alt=""></span>'
+                         '<div><h3>%s</h3><p>%s</p></div></div>%s</article>') % (k, html.escape(t.lower()), icon(i), html.escape(t), intro, ''.join(ex))
+                        for k, t, (i, intro, ex) in zip(keys, titles, ents))
+        panes += '<section class="subpane" data-pane-id="%s">%s%s</section>' % (pid, overview, cards)
+    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+            '<div class="side-list">%s</div></aside><main><h1>Dimensões</h1><p class="sub">Como entrar em cada dimensão, os biomas, a descrição de cada um '
+            'e as criaturas que aparecem neles.</p>%s%s</main></div>') % (side, _subtabs(tabs), panes)
+    return page('Dimensões', body, 'dimensoes')
+
+
+def structures_page():
+    idx = _entry_index()
+    side, cards, group = '', '', None
+    for e in dados_mundo.ESTRUTURAS:
+        if e['group'] != group:
+            group = e['group']
+            side += '<div class="side-sep%s">%s</div>' % (' first' if not cards else '', html.escape(group))
+            cards += '<h2 class="sec%s">%s</h2>' % (' first' if not cards else '', html.escape(group))
+        links = []
+        if e.get('entry') and e['entry'] in idx:
+            pg, k, _ = idx[e['entry']]
+            links.append('<a class="more" href="%s.html#%s">Ver tudo na wiki &rarr;</a>' % (pg, k))
+        if e.get('mob'):
+            links.append('<a class="more" href="criaturas.html#%s">Ver a criatura &rarr;</a>' % e['mob'])
+        side += '<a href="#%s"><img src="%s" alt="">%s</a>' % (e['key'], _safe_icon(e['icon']), html.escape(e['name']))
+        cards += ('<article class="entry" id="%s" data-name="%s"><div class="head"><span class="slot big"><img src="%s" alt=""></span>'
+                  '<div><h3>%s</h3><p><b>Onde:</b> %s</p></div></div><p>%s</p>%s</article>') % (
+            e['key'], html.escape(e['name'].lower()), _safe_icon(e['icon']), html.escape(e['name']), e['where'], e['about'], ' &middot; '.join(links))
+    body = ('<div class="layout"><aside class="side"><input id="busca" type="search" placeholder="Buscar..." aria-label="Buscar">'
+            '<div class="side-list">%s</div></aside><main><h1>Estruturas</h1><p class="sub">Onde cada estrutura aparece e o que tem dentro. '
+            'A <b>Bússola Encantada de Estruturas</b> (vem em todo kit inicial) aponta para elas.</p>%s</main></div>') % (side, cards)
+    return page('Estruturas', body, 'estruturas')
+
+
+def redirect(target):
+    return ('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Magic &amp; Blocks Wiki</title>'
+            '<meta http-equiv="refresh" content="0; url=%s"><script>location.replace(%r + location.hash)</script></head>'
+            '<body><a href="%s">Esta página mudou de lugar</a></body></html>') % (target, target, target)
+
+
 def write(fname, text):
     with open(os.path.join(SITE, fname), 'w', encoding='utf-8') as f:
         f.write(text)
@@ -2614,7 +2860,17 @@ def write(fname, text):
 
 write('index.html', home())
 for slug, title, sub, entries in PAGES:
-    write(slug + '.html', creatures_page() if slug == 'criaturas' else category_page(slug, title, sub, entries))
+    if slug == 'criaturas':
+        write(slug + '.html', creatures_page())
+    elif slug == 'dimensoes':
+        write(slug + '.html', dimensions_page())
+    else:
+        write(slug + '.html', category_page(slug, title, sub, entries))
+write('classes.html', classes_page())
+write('estruturas.html', structures_page())
+# endereços antigos continuam funcionando (com a âncora)
+write('o-vazio.html', redirect('dimensoes.html'))
+write('blocos-magicos.html', redirect('blocos.html'))
 write('sets.html', sets_page())
 write('balanceamento.html', balance_page())
 write('rituais.html', rituals_page())

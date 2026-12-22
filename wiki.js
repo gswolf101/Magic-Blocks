@@ -109,3 +109,44 @@
     if (e.key === '/' && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); open(); }
   });
 })();
+
+// Sub-abas (Classes, Dimensões): mostra um painel por vez. O link da barra lateral (ou a âncora do endereço)
+// abre o painel certo; buscando, todos aparecem.
+(function () {
+  var bar = document.querySelector('.subtabs');
+  if (!bar) return;
+  var buttons = Array.prototype.slice.call(bar.querySelectorAll('button'));
+  function pane(id) {
+    return document.querySelector('[data-pane-id="' + id + '"]') || document.getElementById(id);
+  }
+  var panes = buttons.map(function (b) { return pane(b.getAttribute('data-pane')); });
+  function show(i) {
+    panes.forEach(function (p, k) { if (p) p.hidden = k !== i; });
+    buttons.forEach(function (b, k) { b.classList.toggle('on', k === i); });
+  }
+  function fromHash() {
+    var el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (el) {
+      for (var i = 0; i < panes.length; i++) {
+        if (panes[i] && (panes[i] === el || panes[i].contains(el))) { show(i); el.scrollIntoView(); return; }
+      }
+    }
+    show(0);
+  }
+  buttons.forEach(function (b, i) {
+    b.addEventListener('click', function () { show(i); history.replaceState(null, '', '#' + b.getAttribute('data-pane')); });
+  });
+  window.addEventListener('hashchange', fromHash);
+  var input = document.getElementById('busca');
+  if (input) {
+    input.addEventListener('input', function () {
+      if (input.value.trim()) {
+        panes.forEach(function (p) { if (p) p.hidden = false; });
+        buttons.forEach(function (b) { b.classList.remove('on'); });
+      } else {
+        fromHash();
+      }
+    });
+  }
+  fromHash();
+})();

@@ -298,3 +298,13 @@ pre, code { overflow-x: auto; max-width: 100%; word-break: break-word; }
     box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
   body.fab-open .side-list { max-height: none; }
 }
+
+/* Sub-abas (Classes e Dimensões) e abas secundárias do topo */
+.subtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.subtabs button { font: inherit; font-weight: 800; font-size: 14px; color: var(--soft); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; cursor: pointer; }
+.subtabs button:hover { color: var(--text); border-color: var(--gold); }
+.subtabs button.on { color: #1a1204; background: linear-gradient(180deg, var(--gold), var(--gold2)); border-color: transparent; }
+.subpane[hidden] { display: none !important; }
+.tabs .tabs-sep { flex: 0 0 1px; background: var(--line); margin: 6px 4px; }
+.tabs a.minor { font-size: 12px; font-weight: 700; opacity: .8; }
+.tabs a.minor.on { opacity: 1; }
