@@ -17,6 +17,7 @@ VISIBLE = {                # partes que cada peça mostra (como no HumanoidArmor
     'chestplate': ('outer', ('body', 'right_arm', 'left_arm')),
     'leggings': ('inner', ('body', 'right_leg', 'left_leg')),
     'boots': ('outer', ('right_leg', 'left_leg')),
+    'skin': ('skin', ('head', 'hat', 'body', 'right_arm', 'left_arm', 'right_leg', 'left_leg')),   # corpo de quem veste (se o modelo tiver 'skin')
 }
 STAND_POSE = {             # pose padrão do armor stand (graus)
     'right_arm': (-15, 0, 10), 'left_arm': (-10, 0, -10), 'right_leg': (1, 0, 1), 'left_leg': (-1, 0, -1),

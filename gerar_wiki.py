@@ -37,6 +37,7 @@ RECIPES = os.path.join(MOD, 'data', 'magicblocks', 'recipes')
 _HOME = os.path.expanduser('~')
 _FG = os.path.join(_HOME, '.gradle', 'caches', 'forge_gradle', 'minecraft_repo', 'versions')
 JAR = _first([os.environ.get('MB_MC_JAR'),
+              os.path.join(_HOME, '.cache', 'mb-wiki', 'client.jar'),
               os.path.join(_FG, '1.20.1', 'client-extra.jar'),
               os.path.join(os.environ.get('APPDATA', ''), '.minecraft', 'versions', '1.20.1', '1.20.1.jar'),
               os.path.join(_HOME, '.minecraft', 'versions', '1.20.1', '1.20.1.jar'),
@@ -1863,44 +1864,83 @@ for _lst in (ARMAS,):   # textos que mudaram no Magic Update
 
 import dados_criaturas
 dados_criaturas.CRIATURAS_DADOS.extend([
-    dict(key='harpia', name='Harpia', egg='harpy_spawn_egg', model=None, loot='harpy',
+    dict(key='harpia', name='Harpia', egg='harpy_spawn_egg', model='proc:harpy', loot='harpy',
          spawn='<b>Nativa</b>: anda pelo <a href="estruturas.html#reino-das-nuvens">Reino das Nuvens</a> e renasce 10 minutos depois de morrer. '
                '<b>Selvagem</b>: voa pelo mundo, rodeando no ar.',
          desc='30 de vida. Toda <b>rajada</b> mostra antes uma faixa vermelha no chão (aviso) e só sai depois: dá para desviar. A harpia cansa a cada 2 rajadas. '
               'As nativas defendem o reino dos monstros, enxergam através das paredes e avisam as outras; as selvagens atacam o jogador sozinhas. '
               'Quebrar um <b>Ovo de Harpia</b> deixa bravas as harpias em volta.'),
-    dict(key='rainha-das-harpias', name='Rainha das Harpias (chefe)', egg='harpy_queen_spawn_egg', model=None,
+    dict(key='rainha-das-harpias', name='Rainha das Harpias (chefe)', egg='harpy_queen_spawn_egg', model='proc:harpy_queen',
          spawn='No trono do palácio do <a href="estruturas.html#reino-das-nuvens">Reino das Nuvens</a>; as provas são na arena atrás dele.',
          desc='Treinadora do reino, com as <b>Provas do Céu</b>: <b>1.</b> Defesa do Ninho (a pé, 3 minutos de ondas de monstros); <b>2.</b> Corrida de Aros '
               '(25 aros em volta da cidade; a primeira vez dá o <b>Colar da Harpia</b>); <b>3.</b> Tempestade (fique dentro do círculo enquanto as rajadas tentam '
               'te jogar para fora); <b>4.</b> Duelo no ar com barra de chefe (5.000 de vida): na metade vira a fase aérea, e no golpe final você corre pela coroa. '
               'A primeira vitória dá a <b>Crina de Harpia</b>. Depois dá para pedir revanche.',
          drops=[('magicblocks:harpy_necklace', '1', 'Corrida de Aros (1ª vez)'), ('magicblocks:harpy_mane', '1', 'duelo (1ª vitória)')]),
-    dict(key='harpia-viajante', name='Harpia Viajante', egg='traveler_harpy_spawn_egg', model=None,
+    dict(key='harpia-viajante', name='Harpia Viajante', egg='traveler_harpy_spawn_egg', model='proc:traveler_harpy',
          spawn='Aparece de vez em quando perto de um jogador no mundo normal, como o Vendedor Ambulante, e vai embora depois de uns 40 minutos.',
          desc='Mensageira que troca coisas do céu por <b>Baga-de-Nuvem</b>: Cirrita Bruta (24), Cristal de Cirrita (12), Nuvens, Flores e Folhas Celestes, '
               'poção, Ovo de Harpia (20) e a <b>Rota do Vento</b> (32). Em algumas visitas vende a <b>Pena do Viajante</b>. Se apanhar, foge e não volta naquela visita.'),
-    dict(key='harpia-renegada', name='Harpia Renegada', egg='renegade_harpy_spawn_egg', model=None, loot='harpy',
+    dict(key='harpia-renegada', name='Harpia Renegada', egg='renegade_harpy_spawn_egg', model='proc:renegade_harpy', loot='harpy',
          spawn='No <a href="estruturas.html#ninho-das-renegadas">Ninho das Renegadas</a>, no topo dos picos irregulares, congelados e pedregosos.',
          desc='Harpias brancas com detalhes vermelhos que largaram o Reino das Nuvens. <b>Neutras</b>: defendem o ninho dos monstros e revidam se apanharem. '
               'Provocam quem passa usando a Crina da Rainha.'),
-    dict(key='treinadora-renegada', name='Treinadora Renegada', egg='renegade_trainer_spawn_egg', model=None,
+    dict(key='treinadora-renegada', name='Treinadora Renegada', egg='renegade_trainer_spawn_egg', model='proc:renegade_harpy',
          spawn='No <a href="estruturas.html#ninho-das-renegadas">Ninho das Renegadas</a>.',
          desc='Dá três treinos de harpia (precisa do Colar da Harpia): <b>Caçada no Penhasco</b> (mergulhe nos 6 alvos da encosta em 90 s) ensina o '
               '<b>Grito da Tempestade</b>; <b>Argolas do Pico</b> (8 argolas em ordem em 50 s) ensina a <b>Coroa de Vento</b>; <b>Duelo no Pico</b> (200 de vida; ela cansa '
               'a cada 2 ataques e você perde se cair a 6 de vida) ensina as <b>Asas de Comando</b> e libera a <b>Forma Renegada</b>. Depois, revanche sem prêmio.'),
-    dict(key='salamandra-de-vidro', name='Salamandra de Vidro', egg='glass_salamander_spawn_egg', model=None,
+    dict(key='salamandra-de-vidro', name='Salamandra de Vidro', egg='glass_salamander_spawn_egg', model='proc:glass_salamander',
          spawn='<b>Lagos de Lava</b> (Nether), andando sobre a lava.',
          desc='Lagarto de vidro vulcânico com o fogo aparecendo por dentro (20 de vida). <b>Neutra</b>: só ataca quem bate nela. Com água (balde, poção de água '
               'ou entrando na água) vira <b>estátua de obsidiana</b> por 10 s: não anda, não apanha, e a picareta tira até 3 vidros dela.'),
-    dict(key='garca-de-cinzas', name='Garça de Cinzas', egg='ash_heron_spawn_egg', model=None, loot='ash_heron',
+    dict(key='garca-de-cinzas', name='Garça de Cinzas', egg='ash_heron_spawn_egg', model='proc:ash_heron', loot='ash_heron',
          spawn='<b>Lagos de Lava</b> (Nether), dentro dos lagos rasos.',
          desc='Ave alta de pernas de basalto que pesca na lava (12 de vida). <b>Pacífica</b>: se alguém chega perto sem se agachar, ou se apanha, levanta voo '
               'soltando cinza e pousa uns 3 s depois.'),
-    dict(key='borbulha', name='Borbulha', egg='lava_bubble_spawn_egg', model=None, loot='lava_bubble',
+    dict(key='borbulha', name='Borbulha', egg='lava_bubble_spawn_egg', model='proc:lava_bubble', loot='lava_bubble',
          spawn='<b>Lagos de Lava</b> (Nether): nasce em bando quando um gêiser entra em erupção, ou sobre a lava.',
          desc='Bolha de lava viva (6 de vida) que anda aos pulos, até por cima da lava. Perto do alvo, <b>estoura</b>: queima, empurra e acende o chão em volta. '
               'Estourando não deixa nada; derrubada antes, solta Creme de Magma e Brasa Viva.'),
+    dict(key='esmeralda-colossal', name='Esmeralda Colossal (chefe)', egg='colossal_emerald', model='proc:colossal_emerald',
+         link='estruturas.html#caverna-de-esmeralda',
+         spawn='Na <a href="estruturas.html#caverna-de-esmeralda">Caverna de Esmeralda</a>, um bloco gigante de esmeralda adormecido entre os cristais.',
+         desc='Chefe de <b>1.000 de vida</b> feito de esmeralda: <b>só picaretas ferem ela</b>. Pula pela arena, ergue cristais que a curam e se cura '
+              'de novo em certos pontos da vida. Derrotada, solta o <b>Coração de Esmeralda</b> (usado na Picareta de Esmeralda) e às vezes o <b>Mini Colosso</b>.',
+         drops=[('magicblocks:emerald_heart', '1', '100%'), ('minecraft:emerald', '24', '100%'), ('minecraft:emerald_block', '6', '100%'),
+                ('minecraft:diamond', '6', '100%'), ('minecraft:netherite_scrap', '2', '100%'), ('minecraft:nether_star', '1', '100%'),
+                ('magicblocks:mana_essence', '6', '100%'), ('minecraft:enchanted_book', '1', '100%'), ('magicblocks:small_colossus', '1', '5%')]),
+    dict(key='principe-das-esmeraldas', name='Príncipe das Esmeraldas (chefe)', egg='emerald_prince', model='proc:emerald_prince',
+         link='estruturas.html#caverna-de-esmeralda',
+         spawn='Na <a href="estruturas.html#caverna-de-esmeralda">Caverna de Esmeralda</a>: desperte a Colossal com a <b>Picareta de Esmeralda</b> no inventário.',
+         desc='A versão desperta da Esmeralda Colossal, mais forte. Além do que a Colossal solta, dá <b>Essência de Minerador</b>, <b>Orbe de Mana</b>, '
+              'um <b>Lingote de Netherite</b> e o troféu <b>Coração do Príncipe das Esmeraldas</b>. A chance do Mini Colosso sobe para 20%.',
+         drops=[('magicblocks:emerald_prince_heart', '1', '100%'), ('magicblocks:miner_essence', '1', '100%'), ('magicblocks:mana_orb', '1', '100%'),
+                ('minecraft:netherite_ingot', '1', '100%'), ('minecraft:emerald_block', '16', '100%'), ('magicblocks:emerald_heart', '1', '100%'),
+                ('magicblocks:small_colossus', '1', '20%')]),
+    dict(key='mini-colosso', name='Mini Colosso', egg='small_colossus', model='proc:mini_colossus', entry='magicblocks:small_colossus',
+         spawn='Nasce do bloquinho <b>Mini Colosso</b>, que cai da Esmeralda Colossal (5%) e do Príncipe das Esmeraldas (20%).',
+         desc='A Colossal em miniatura. Dome com <b>Esmeraldas</b>; cresce em 3 estágios (150 dias, ou mais rápido com Blocos de Esmeralda): '
+              'segue você, depois atira estilhaços nos monstros, e no estágio 3 vira uma montaria que rola e dá investidas.'),
+    dict(key='mestre-andarilho', name='Mestre Andarilho', egg='camp_master', model='skin', layers=[('camp_master.png', None, False)],
+         spawn='No <a href="estruturas.html#acampamento">Acampamento</a> das planícies.',
+         desc='Mestre de armas do Acampamento (2.000 de vida): dá os <b>treinos de espada, lança e adaga</b>. Se não houver um Caçador por perto, '
+              'chama um para o acampamento.'),
+    dict(key='cacador', name='Caçador', egg='camp_hunter', model='skin', layers=[('camp_hunter.png', None, False)],
+         spawn='No <a href="estruturas.html#acampamento">Acampamento</a>, junto do Mestre Andarilho.',
+         desc='Caçador de chapéu de couro e aljava. Clique nele com <b>Orelhas de Goblin</b> na mão: paga <b>2 a 4 Moedas de Prata</b> por orelha.'),
+    dict(key='mago-midas', name='Mago Midas', egg='midas_piglin_spawn_egg', model=None,
+         spawn='Nas ondas da <b>Lua Roxa</b>, junto com os zumbis magos.',
+         desc='Piglin bruto que virou mago (60 de vida), vestido de ouro. Às vezes vem acompanhado de um Zumbi Mago de Folha. '
+              'Como os outros magos, solta Essência de Mana.',
+         drops=[('magicblocks:mana_essence', '1', '10%')]),
+    dict(key='mimico-das-sombras', name='Mímico das Sombras (mini-chefe)', egg='shadow_mimic_spawn_egg', model='proc:mimic',
+         spawn='Quando um jogador mata um <a href="#mimico">Mímico</a>, há <b>5%</b> de chance de ele se erguer das sombras.',
+         desc='Um Mímico bem mais forte (600 de vida, 14 de ataque, 10 de armadura) que surge com um tremor e caça o jogador mais perto. '
+              'Troca de forma de tempos em tempos ou quando perde muita vida.'),
+    dict(key='vaga-lume', name='Vaga-lume', egg='firefly_spawn_egg', model='proc:firefly',
+         spawn='À noite, ao ar livre, em <b>florestas</b>, <b>planícies</b> e <b>pântanos</b>.',
+         desc='Bichinho que pisca no escuro e voa baixo sobre a grama (1 de vida). Dá para guardar num <b>Pote de Vaga-lumes</b>, que vira uma luminária.'),
 ])
 
 # ---- Reorganização das abas (Magic Update 22-12): Dimensões ganha a Forja Primordial, o Nether e o Vazio;
@@ -2498,13 +2538,20 @@ SETS = [
                                           'unstable_gauntlet', 'unstable_whip', 'unstable_bow', 'unstable_pistol', 'elemental_shotgun']),
     ('blazesteel', 'Blazesteel', 'blazesteel', 'vanilla', None,
      ['blazesteel_helmet', 'blazesteel_chestplate', 'blazesteel_leggings', 'blazesteel_boots'], (3, 8, 6, 3), 2.5, 0.05,
-     'magicblocks:blazesteel_chestplate', ['blazesteel_ring', 'crimson_bracelet', 'celestial_bracelet', 'light_bracelet']),
+     'magicblocks:blazesteel_chestplate', ['blazesteel_sword', 'blazesteel_ring', 'crimson_bracelet', 'celestial_bracelet', 'light_bracelet',
+                                           'blade_bracelet', 'portal_bracelet', 'smoldering_bracelet']),
+    ('mago-infernal', 'Mago Infernal', 'infernal_mage', 'infernal', None,
+     ['infernal_mage_hat', 'infernal_mage_robe', 'infernal_mage_pants', 'infernal_mage_boots'], (3, 8, 6, 3), 2, 0,
+     'magicblocks:infernal_mage_robe', ['blazesteel_mesh', 'wild_mage_cloth', 'smoldering_bracelet', 'blazesteel_sword']),
     ('wyvern', 'Escamas de Wyvern', 'wyvern', 'wyvern', None,
      ['wyvern_helmet', 'wyvern_chestplate', 'wyvern_leggings', 'wyvern_boots'], (3, 8, 6, 3), 2, 0,
      'magicblocks:wyvern_chestplate', ['wyvern_gauntlet', 'wyvern_shield']),
     ('manilium', 'Manilium', 'manilium', 'manilium', 0x7FE6FF,
      ['manilium_helmet', 'manilium_chestplate', 'manilium_leggings', 'manilium_boots'], (4, 9, 7, 4), 5, 0.12,
      'magicblocks:manilium_chestplate', ['manilium_sword', 'manilium_battleaxe', 'manilium_gauntlet', 'manilium_shield']),
+    ('feiticeiro-de-manilium', 'Feiticeiro de Manilium', 'manilium_sorcerer', 'sorcerer', None,
+     ['manilium_sorcerer_hat', 'manilium_sorcerer_coat', 'manilium_sorcerer_pants', 'manilium_sorcerer_boots'], (3, 8, 6, 3), 3, 0.1,
+     'magicblocks:manilium_sorcerer_coat', ['manilium_cloth', 'mana_thread']),
     ('abissal', 'Abissal', 'abyssal', 'vanilla', None,
      ['abyssal_helmet', 'abyssal_chestplate', 'abyssal_leggings', 'abyssal_boots'], (4, 8, 7, 3), 4, 0.1,
      'magicblocks:abyssal_chestplate', ['abyssal_dagger', 'abyssal_anchor', 'abyssal_shield']),
@@ -2520,7 +2567,7 @@ SETS = [
      ['solar_helmet', 'solar_chestplate', 'solar_leggings', 'solar_boots'], (6, 10, 8, 6), 10, 0.2,
      'magicblocks:solar_chestplate', ['solar_dagger', 'solar_spear', 'solar_sword', 'sunsteel_battleaxe', 'solar_whip', 'solar_gauntlet',
                                       'solar_wings', 'solar_shield']),
-    ('mithril', 'Mithril', 'mithril', 'vanilla', None,
+    ('mithril', 'Mithril', 'mithril', 'mithril', None,
      ['mithril_helmet', 'mithril_chestplate', 'mithril_leggings', 'mithril_boots'], (7, 11, 9, 7), 11, 0.3,
      'magicblocks:mithril_chestplate', ['mithril_sword', 'mithril_axe', 'mithril_pickaxe', 'mithril_shovel', 'mithril_hoe', 'mithril_shield']),
 ]
@@ -2592,14 +2639,15 @@ def _item_text(item_id, idx):
     return ''
 
 
-def _armor_layers(tex, tint):
+def _armor_layers(tex, tint, accent=None):
     def L(n):
         p = os.path.join(ARMOR_TEX, n + '.png')
         return Image.open(p) if os.path.exists(p) else None
-    layers = [('outer', L(tex + '_layer_1'), tint, False), ('inner', L(tex + '_layer_2'), tint, False)]
+    layers = [('outer', L(tex + '_layer_1') or L(tex + '_outer'), tint, False), ('inner', L(tex + '_layer_2') or L(tex + '_inner'), tint, False)]
     for suf in ('_layer_%d_overlay', '_accent_layer_%d', '_border_layer_%d'):
-        layers += [('outer', L(tex + suf % 1), None, False), ('inner', L(tex + suf % 2), None, False)]
-    layers += [('outer', L(tex + '_glow_1'), None, True), ('inner', L(tex + '_glow_2'), None, True)]
+        a = accent if suf == '_accent_layer_%d' else None      # acento tingido (ex.: dourado da Guardiã do Sol), brilhando
+        layers += [('outer', L(tex + suf % 1), a, a is not None), ('inner', L(tex + suf % 2), a, a is not None)]
+    layers += [('outer', L(tex + '_glow_1') or L(tex + '_layer_1_glow'), None, True), ('inner', L(tex + '_glow_2') or L(tex + '_layer_2_glow'), None, True)]
     return layers
 
 
@@ -2679,7 +2727,9 @@ import dados_criaturas
 MOB_TEX = os.path.join(MOD, 'assets', 'magicblocks', 'textures', 'entity')
 MOBS_DIR = os.path.join(SITE, 'img', 'mobs')
 LOOT_DIR = os.path.join(MOD, 'data', 'magicblocks', 'loot_tables', 'entities')
-MOB_ICON_FALLBACK = {'fire_golem_spawn_egg': 'magicblocks:fire_block', 'herfestus_master_spawn_egg': 'magicblocks:herfestus_spawn_egg',
+MOB_ICON_FALLBACK = {'colossal_emerald': 'magicblocks:emerald_heart', 'emerald_prince': 'magicblocks:emerald_prince_heart',
+                     'small_colossus': 'magicblocks:small_colossus', 'camp_master': 'minecraft:iron_sword', 'camp_hunter': 'magicblocks:goblin_ear',
+                     'fire_golem_spawn_egg': 'magicblocks:fire_block', 'herfestus_master_spawn_egg': 'magicblocks:herfestus_spawn_egg',
                      'death_spawn_egg': 'magicblocks:soul_altar'}
 
 
@@ -2736,16 +2786,53 @@ def mob_sprite(key, model, layers):
     old = (armadura_stand.W, armadura_stand.H, armadura_stand.SS)
     armadura_stand.W, armadura_stand.H, armadura_stand.SS = 240, 320, 3
     try:
-        if model.startswith('proc:'):     # mob desenhado por código no jogo: quads capturados
+        if model.startswith('armor:'):    # corpo (pele 64x64) vestindo um set de armadura: 'armor:<modelo>:<textura>:<cor>'
+            _, amodel, atex, atint, aacc = (model + ':').split(':')[:5]
+            skins = json.load(open(deps[1], encoding='utf-8'))
+            md = dict(skins[amodel]); md['skin'] = skins['skin']['outer']
+            ls = [('skin', Image.open(os.path.join(MOB_TEX, t)), tint, glow) for t, tint, glow in layers]
+            frames = armadura_stand.render_frames({'x': md}, 'x', ls + _armor_layers(atex, int(atint, 16) if atint else None, int(aacc, 16) if aacc else None),
+                                                  yaws=yaws, pitch=8)
+        elif model.startswith('proc:'):     # mob desenhado por código no jogo: quads capturados
             procs = json.load(open(os.path.join(SITE, 'modelos_procedurais.json'), encoding='utf-8'))
+            if model[5:] not in procs:       # ainda não capturado: o card fica com o ovo
+                return None
             texs = {'textures/entity/' + t: Image.open(os.path.join(MOB_TEX, t)) for t, _, _ in layers}
             armadura_stand.TRANSLUCENT = 'slime' in model
             texs['textures/misc/white.png'] = Image.new('RGBA', (4, 4), (255, 255, 255, 255))
+            for q in procs[model[5:]]:      # texturas usadas pelos quads (blocos do jogo e do mod, entidades)
+                t = q['tex']
+                if t in texs:
+                    continue
+                ns, rel = t.split(':', 1) if ':' in t else (None, t)
+                img = None
+                for cand in ([os.path.join(MOD, 'assets', ns or 'magicblocks', rel)] if ns != 'minecraft' else []):
+                    if os.path.exists(cand):
+                        img = Image.open(cand)
+                if img is None and jar is not None and ns in (None, 'minecraft'):
+                    try:
+                        img = Image.open(io.BytesIO(jar.read('assets/minecraft/' + rel)))
+                    except KeyError:
+                        pass
+                if img is not None:
+                    img = img.convert('RGBA')
+                    if img.height > img.width:      # textura animada: só o primeiro quadro
+                        img = img.crop((0, 0, img.width, img.width))
+                texs[t] = img
+            texs = {k: v for k, v in texs.items() if v is not None}
             frames = armadura_stand.render_captured_frames(procs[model[5:]], texs, yaws=yaws, pitch=8)
         else:
             models = json.load(open(deps[0], encoding='utf-8'))
             skins = json.load(open(deps[1], encoding='utf-8'))
-            ld = skins['skin']['outer'] if model == 'skin' else models.get(model)
+            ld = skins['skin']['outer'] if model in ('skin', 'player') else models.get(model)
+            if model == 'player':           # modelo do jogador: braço/perna esquerdos próprios + camadas de cima
+                ld = json.loads(json.dumps(ld))
+                ch = ld['root']['children']
+                ch['left_arm']['cubes'] = [[32, 48, 0, -1, -2, -2, 4, 12, 4, 0, 0, 0], [48, 48, 0, -1, -2, -2, 4, 12, 4, .25, .25, .25]]
+                ch['right_arm']['cubes'].append([40, 32, 0, -3, -2, -2, 4, 12, 4, .25, .25, .25])
+                ch['left_leg']['cubes'] = [[16, 48, 0, -2, 0, -2, 4, 12, 4, 0, 0, 0], [0, 48, 0, -2, 0, -2, 4, 12, 4, .25, .25, .25]]
+                ch['right_leg']['cubes'].append([0, 32, 0, -2, 0, -2, 4, 12, 4, .25, .25, .25])
+                ch['body']['cubes'].append([16, 32, 0, -4, 0, -2, 8, 12, 4, .25, .25, .25])
             if ld is None:
                 return None
             imgs = [(Image.open(os.path.join(MOB_TEX, t)), tint, glow) for t, tint, glow in layers]
@@ -2847,7 +2934,29 @@ HOME_NEWS = [
     ('armas-e-armaduras.html#blazesteel-sword', 'magicblocks:blazesteel_sword', 'Espada de Blazesteel', 'Lâmina longa, 30 de dano e põe fogo'),
     ('armas-e-armaduras.html#death-scythe', 'magicblocks:death_scythe', 'Foice da Morte nova', '25 de dano, do tamanho de uma lança, conta como espada e lança'),
     ('recursos.html#cirrita-ingot', 'magicblocks:cirrita_ingot', 'Cirrita', 'O metal do céu e as ferramentas de Cirrita'),
+    ('criaturas.html', 'magicblocks:small_colossus', 'Criaturas em 3D', 'Quase todas as criaturas com modelo 3D, e cards novos (Esmeralda Colossal, Vaga-lume...)'),
 ]
+
+
+HOME_MOBS = ['rainha-das-harpias', 'kraken', 'cappyzilla', 'morte', 'principe-das-esmeraldas', 'guardia-do-sol', 'leviata-do-vazio',
+             'herfestus', 'jonkey', 'golem-de-musgo', 'capivara', 'salamandra-de-vidro']
+
+
+def mob_showcase():
+    """Vitrine da página inicial: criaturas com modelo 3D girando, cada uma leva ao card."""
+    names = {m['key']: m['name'] for m in dados_criaturas.CRIATURAS_DADOS}
+    cards = ''
+    for key in HOME_MOBS:
+        if key not in names or not os.path.exists(os.path.join(MOBS_DIR, key + '.png')):
+            continue
+        nome = re.sub(r'\s*\(.*\)$', '', names[key])
+        cards += ('<a class="mob-card" href="criaturas.html#%s"><div class="spin small" role="img" aria-label="%s girando" '
+                  'style="background-image:url(img/mobs/%s.png)" data-frames="%d"></div><b>%s</b></a>') % (
+            key, html.escape(nome), key, SET_FRAMES, html.escape(nome))
+    if not cards:
+        return ''
+    return ('<section class="showcase"><h2>Criaturas em 3D <a href="criaturas.html">ver todas &rarr;</a></h2>'
+            '<div class="mob-row">%s</div></section>') % cards
 
 
 def news():
@@ -2870,9 +2979,9 @@ def home():
             '<p class="lead">A wiki oficial do <b>Magic &amp; Blocks</b>: blocos mágicos que flutuam na mão, mana, o Nature Infuser, '
             'equipamento de Manilium, magos e muito mais para Minecraft 1.20.1 (Forge).</p>'
             '<div class="pills"><span>Minecraft 1.20.1</span><span>Forge 47</span><span><a href="integracoes.html">JEI, Tinkers, Silent Gear e Curios</a></span><span>PT-BR / EN</span></div>'
-            '%s<div class="topics">%s</div>'
+            '%s%s<div class="topics">%s</div>'
             '<section class="support"><h2>Apoie o mod</h2><p>Curtiu? Seu apoio ajuda a criar novos blocos, criaturas e atualizações.</p>'
-            '<a class="btn" href="%s" target="_blank" rel="noopener">&#10084; Apoiar pelo LivePix</a></section></main>') % (news(), cards, SUPPORT)
+            '<a class="btn" href="%s" target="_blank" rel="noopener">&#10084; Apoiar pelo LivePix</a></section></main>') % (news(), mob_showcase(), cards, SUPPORT)
     return page('Início', body)
 
 

@@ -172,6 +172,13 @@ ORK_POSE = ('float[] arr = new float[15]; arr[1]=-10; arr[2]=8; arr[3]=-6; arr[4
 PROC['ork'] = ('OrkRenderer', 'OrkRenderer m = new OrkRenderer(); ' + ORK_POSE, 'm.draw(new PoseStack(), c, 15728880, arr, 0f);')
 PROC['mimic'] = ('MimicRenderer', 'MimicRenderer m = new MimicRenderer(); ' + MIMIC_POSE, 'm.draw(new PoseStack(), c, arr, 0f);')
 
+# harpias (Magic Update): o mesmo HarpyModel da forma do jogador, na pose de descanso, sem o colar
+HARPY_SETUP = ('HarpyModel.Pose q = new HarpyModel.Pose(); HarpyModel.Anim an = new HarpyModel.Anim(); HarpyModel.animate(q, an); '
+               'q.necklace = false; ')
+for k, extra in (('harpy', ''), ('harpy_queen', 'q.royal = true; q.crown = true; q.scale = 1.3F; '),
+                 ('traveler_harpy', 'q.traveler = true; '), ('renegade_harpy', 'q.renegade = true; ')):
+    PROC[k] = ('HarpyModel', HARPY_SETUP + extra, 'HarpyModel.render(new PoseStack(), c, 15728880, q);')
+
 
 def block_end(src, i):
     """Índice do '}' que fecha o '{' em src[i]."""

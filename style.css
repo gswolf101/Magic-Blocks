@@ -310,3 +310,15 @@ pre, code { overflow-x: auto; max-width: 100%; word-break: break-word; }
 .tabs a.minor.on { opacity: 1; }
 .home .news { max-width: 1100px; margin: 8px auto 26px; text-align: left; }
 .home .news h2 { margin: 0 0 12px; }
+
+/* vitrine de criaturas da página inicial */
+.home .showcase { max-width: 1100px; margin: 0 auto 26px; text-align: left; }
+.home .showcase h2 { margin: 0 0 12px; display: flex; align-items: baseline; gap: 14px; }
+.home .showcase h2 a { font-size: 14px; font-weight: 800; text-decoration: none; }
+.mob-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.mob-card { flex: 0 0 auto; width: 160px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px 12px;
+  border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: inherit; scroll-snap-align: start;
+  background: radial-gradient(circle at 50% 40%, #2a3554 0%, #161b28 75%); transition: transform .15s, border-color .15s; }
+.mob-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+.mob-card b { font-size: 14px; text-align: center; }
+.spin.small { width: 150px; height: 200px; }

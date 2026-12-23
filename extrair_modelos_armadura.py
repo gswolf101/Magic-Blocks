@@ -32,6 +32,9 @@ MODELS = {
     'wyvern': 'WyvernArmorModel',
     'solar': 'SolarArmorModel',
     'wolf': 'WolfArmorModel',
+    'mithril': 'MithrilArmorModel',
+    'infernal': 'InfernalArmorLayers',
+    'sorcerer': 'SorcererArmorLayers',
 }
 
 STUBS = {
@@ -158,6 +161,8 @@ def strip_class(name):
     keep = []
     for m in members(src[a + 1:b]):
         head = m.strip().split('(')[0].split('=')[0]
+        if re.match(r'\s*(private |public |protected )?static final (float|int|double)\s+\w+\s*=', m):
+            keep.append(m.strip()); continue      # constantes numéricas usadas nas poses (ex.: QUARTER)
         if '(' not in m or '@' in head or 'class ' in head or ' ' + name + '(' in ' ' + m.strip().split('{')[0]:
             continue
         sig = m.strip().split('{')[0]
