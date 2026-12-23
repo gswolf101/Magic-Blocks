@@ -132,6 +132,7 @@ ICON_BUILDERS = {
     'magicblocks:slime_king_spawn_egg': lambda: flat(layered(tint(vtex('item/spawn_egg'), (60, 140, 240)), vtex('item/spawn_egg_overlay'), (232, 176, 64))),
     'magicblocks:dense_blue_slime': lambda: iso(mtex('block/dense_blue_slime'), mtex('block/dense_blue_slime')),
     'magicblocks:emerald_prince_heart': lambda: iso(vtex('block/emerald_block'), vtex('block/emerald_block')),
+    'magicblocks:blazesteel_sword': lambda: flat(mtex('item/blazesteel_sword_icon')),
     'magicblocks:apocalypse_blade_raw': lambda: flat(mtex('item/apocalypse_sword')),
     'magicblocks:apocalypse_blade': lambda: flat(mtex('item/apocalypse_sword')),    # --- Forja Divina, Metal Solar e Coracao de Herfestus (blocos novos sem icone exportado) ---
     'magicblocks:divine_forge': lambda: iso(mtex('block/divine_forge_top'), mtex('block/divine_forge_side')),
@@ -1811,6 +1812,9 @@ ARMAS.extend([
     ('magicblocks:cirrita_sword', 'As <b>ferramentas de Cirrita</b> são leves e rápidas, com <b>+35% de dano</b>, e mineram como diamante (durabilidade 1700). '
      'A <b>Espada de Cirrita</b> joga o alvo <b>para o alto</b> a cada golpe.',
      [crafting('cirrita_sword'), crafting('cirrita_pickaxe'), crafting('cirrita_axe')]),
+    ('magicblocks:blazesteel_sword', 'A <b>Espada de Blazesteel</b> tem a lâmina longa forjada em blazesteel, com um <b>fio de brasa</b> no meio que brilha no escuro. '
+     '<b>30 de dano</b> e cada golpe <b>põe fogo</b> no alvo por 5 s. Não queima na lava. É uma espada comum: classe <b>Guerreiro</b> e árvore da Espada.',
+     [crafting('blazesteel_sword')]),
     ('magicblocks:wind_route', 'A <b>Rota do Vento</b>: óculos de aviador com uma pena. Vai na cabeça (capacete ou Curios). Voando de <b>elytra, wyvern ou harpia</b>, '
      'aparecem <b>aros de vento</b> uns 10 blocos à frente; passar por dentro dá um impulso.',
      [note('Vendida pela <a href="criaturas.html#harpia-viajante">Harpia Viajante</a> por 32 Bagas-de-Nuvem.')]),
@@ -2840,6 +2844,7 @@ HOME_NEWS = [
     ('dimensoes.html#dim-nether', 'magicblocks:ember_flower', 'Lagos de Lava', 'Bioma do Nether com gêiseres, garças, salamandras e borbulhas'),
     ('armas-e-armaduras.html#smoldering-bracelet', 'magicblocks:smoldering_bracelet', 'Braceletes novos', 'Fumegante, Lâminas, Portais e o modo guarda do Celeste'),
     ('armas-e-armaduras.html#manilium-sorcerer-coat', 'magicblocks:manilium_sorcerer_coat', 'Armaduras de mago', 'Mago Infernal e Feiticeiro de Manilium'),
+    ('armas-e-armaduras.html#blazesteel-sword', 'magicblocks:blazesteel_sword', 'Espada de Blazesteel', 'Lâmina longa, 30 de dano e põe fogo'),
     ('armas-e-armaduras.html#death-scythe', 'magicblocks:death_scythe', 'Foice da Morte nova', '25 de dano, do tamanho de uma lança, conta como espada e lança'),
     ('recursos.html#cirrita-ingot', 'magicblocks:cirrita_ingot', 'Cirrita', 'O metal do céu e as ferramentas de Cirrita'),
 ]
