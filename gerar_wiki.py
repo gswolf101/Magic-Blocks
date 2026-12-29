@@ -870,7 +870,7 @@ ARMAS.extend([
          ('Tirar o bloco da mão', 'Trocar de slot ou jogar no chão devolve o bloco ao talismã', '—')]),
       '<p class="tip">A tecla pode ser trocada em Opções &rarr; Controles &rarr; Magic &amp; Blocks.</p>',
       '<h4>Rolar para desviar (tecla R)</h4><p>Com qualquer item (ou mão vazia), aperte <b>R</b> no chão para dar uma cambalhota na direção em que está andando (para frente se estiver parado). Durante a rolagem você fica <b>invulnerável por 0,4s</b> e desvia de qualquer ataque, inclusive dos golens. Recarga de <b>2 segundos</b>: um ícone ao lado direito da hotbar mostra quando dá para rolar de novo (apagado enquanto recarrega, pisca quando fica pronto). Gasta um pouco de fome. Não funciona na água, voando ou montado.</p>',
-      '<h4>Câmera de ombro (TAB)</h4><p>Na terceira pessoa de costas (F5), aperte <b>TAB</b>: a câmera chega mais perto e vai para o ombro direito, e a <b>mira aparece no meio da tela</b>. O personagem vira para o ponto exato da mira, então golpes, magias e flechas vão onde você está mirando. TAB de novo desliga. A tecla pode ser trocada nos controles.</p>'])])
+      '<h4>Câmera de ombro (TAB)</h4><p>Na terceira pessoa de costas (F5), aperte <b>TAB</b>: a câmera chega mais perto e vai para o ombro direito, e a <b>mira aparece no meio da tela</b>. O personagem vira para o ponto exato da mira, então golpes, magias e flechas vão onde você está mirando. TAB de novo desliga. A tecla pode ser trocada nos controles. <b>Vantagem de quem luta assim:</b> com a câmera de ombro ligada, seus golpes <b>não têm tempo de recarga</b>. O alvo continua com a invencibilidade normal do jogo depois de tomar dano.</p>'])])
 
 CRIATURAS = [
     ('magicblocks:fire_spirit_spawn_egg', 'Espíritos que flutuam como blazes e aparecem (não muito comuns) <b>à noite</b> nos biomas do seu elemento. Cada elemento tem seu próprio corpo: o de Fogo tem coroa de chamas e punhos grandes, o de Água um rabo ondulante e um anel de água girando, o de Gelo espinhos de cristal translúcido e o de Trovão chifres em zigue-zague e um corpo de nuvem com um raio pendurado. Carregam por um instante (brilhando) e atiram <b>dois disparos</b> do elemento; colados em você, batem. Têm 13 corações.',
@@ -1970,6 +1970,15 @@ DIM_ENTRIES = {
 CRIATURAS[:] = [e for e in CRIATURAS if e[0] not in NETHER_IDS]
 DIMENSOES = [e for d in dados_mundo.DIMENSOES for e in DIM_ENTRIES[d['key']]]
 N_BLOCOS = len(BLOCOS)
+
+ARMAS.append(('magicblocks:fate_gauntlet', 'A <b>Manopla do Destino</b> fica cravada no meio da <b>Cratera do Destino</b>, uma estrutura bem rara do <b>Vazio</b>. Só sai do chão com a <b>mão vazia</b> (botão direito). Começa com <b>5 de dano</b> e a runa da <b>Gula</b>, que não sai: cada criatura morta com ela na mão soma <b>+0,5 de dano</b>, até <b>100</b> no total. Aos <b>50 de dano</b> ela <b>desperta</b>: as linhas acendem e o <b>G</b> abre a roda de habilidades, usadas com o <b>botão direito</b> (agachado, vale a habilidade da Árvore das Manoplas). Desperta, dá para <b>pintar</b> as linhas e a magia com corantes. Só dá para usar <b>uma</b>: com duas, a da segunda mão volta para o inventário.',
+    [table([
+        ('Segurar', 'Prende a criatura que você olha (até 20 blocos) e leva para onde você mirar, até clicar de novo ou guardar a manopla. Não pega jogadores nem chefes.', 'Nada'),
+        ('Transformar', 'Toma a aparência de um jogador e esconde a armadura e a manopla. Clique de novo para voltar.', '1 por minuto; de graça com 100 de dano'),
+        ('Empurrar', 'Joga a criatura que você olha uns 10 blocos para trás.', 'Nada'),
+        ('Reforçar', 'Liga e desliga: +50% de dano com a manopla.', '1 a cada 5 s; de graça a partir de 80 de dano'),
+        ('Projétil', '25% do dano total em um alvo só, com empurrão.', '1 por tiro; de graça com 100 de dano'),
+    ], ('Habilidade', 'O que faz', 'Mana'))]))
 
 PAGES = [
     ('recursos', 'Recursos', 'Materiais, essências e itens úteis.', RECURSOS),
