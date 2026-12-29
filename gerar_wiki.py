@@ -1978,6 +1978,9 @@ ARMAS.append(('magicblocks:fate_gauntlet', 'A <b>Manopla do Destino</b> fica cra
         ('Empurrar', 'Joga a criatura que você olha uns 10 blocos para trás.', 'Nada'),
         ('Reforçar', 'Liga e desliga: +50% de dano com a manopla.', '1 a cada 5 s; de graça a partir de 80 de dano'),
         ('Projétil', '25% do dano total em um alvo só, com empurrão.', '1 por tiro; de graça com 100 de dano'),
+        ('Arremesso', 'Com uma criatura segura, o botão esquerdo a lança. Quem ela acertar leva 50% do dano total, e ela também; quem estiver encostado leva metade disso.', '1 por arremesso; de graça com 100 de dano'),
+        ('Clone', 'Uma cópia sua sai correndo e atrai quem te ataca, menos os chefes. Em 10 segundos, ou ao ser derrubada, estoura com 60% do dano total. Clique de novo para estourar antes. Recarga de 20 segundos.', '2; de graça com 100 de dano'),
+        ('Voltar no Tempo', 'Refaz seus últimos 5 segundos de trás para frente e devolve a vida que você tinha. Nada te acerta no caminho. Recarga de 30 segundos.', '3; de graça com 100 de dano'),
     ], ('Habilidade', 'O que faz', 'Mana'))]))
 
 PAGES = [
