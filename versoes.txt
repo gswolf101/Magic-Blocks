@@ -627,3 +627,35 @@ eram ajustes da mesma novidade.
                  (8 s de recarga). Jardim com bordas suaves, relva nova, estátuas, capela em ruínas e a história do Jardim em
                  livro e placas. A fase da alma da Morte virou o Teste da Balança (A e D). Coroa de Espinhos da Morte:
                  Penitentes e Carcereiros não atacam, +20% de dano do resto e uma segunda chance a cada 10 minutos.
+1.0.316 – 1.0.320 Bracelete de Lâminas, Jardim das Almas e bônus de atributos nos braceletes.
+1.0.321 – 1.0.332 Harpia: Colar da Harpia, Bracelete do Vento, Reino das Nuvens com Cirrita e a Rainha das Harpias com
+                 as Provas do Céu; harpias selvagens e reino em lugar aleatório.
+1.0.333 – 1.0.351 Penas da harpia, Harpias Renegadas e o Ninho, Lagos de Lava no Nether, fase aérea da Rainha, Espada
+                 de Blazesteel, armaduras de mago e comando para zerar provações.
+1.0.352 – 1.0.358Cajado da Alma Ardente (ritual), magias de elemento da harpia (Fogo, Folha, Água e Raio), Líder
+                 Renegada com 5 missões e a Garra do Falcão, Ninho das Renegadas refeito, Bestiário, Guia por
+                 capítulos e a aba Testes com itens de provação.
+1.0.359 – 1.0.366Rei Goblin: Pomar, Mina, Silo, Estoque e o Ataque dos Orks; General Ork (chefe), Cutelo de Guerra e
+                 Chifre de Guerra; habilidades da harpia melhoradas e efeitos novos em tudo o que já existia.
+1.0.367 – 1.0.370Bracelete Celeste como escudo na segunda mão, texturas próprias de blocos e armaduras, Balança da
+                 Vida e da Morte (Morte), gêiser colocável, skins do Bloco de Baú e botão Editar nas árvores.
+1.0.371 – 1.0.379A Capital (etapa 1): Viajante e carroça, lojas da Guilda, Ferraria, Alquimista, Médico e Engenheiro;
+                 acabamento de Manilium; colares no peitoral; Dente de Mutante e mais 10 artefatos; moedas de prata;
+                 Armadura Reforçada; elixires.
+1.0.380 – 1.0.389Capital v5: casas, castelo, moradores, guardas e Provações do General; montarias (Grifo e Lobo
+                 Rúnico); Cerco à Capital com balistas; Ferraria Real, Pedra de Amolar, Espada Real, Garupa de Wyvern
+                 e Garfo de Bebê; Ladrão; Rei e Rainha; Manual do Ferreiro.
+1.0.390 – 1.0.402Bloco de Comando (chefe) e Santuário do Comando; Magos Curandeiros com escolta; Colar da Viajante
+                 Renegada; estruturas novas também em áreas já exploradas.
+1.0.403 – 1.0.412 Provação do Rei: os três corações, a luta em 3 fases, a Disputa de Espadas e a Investida Real; visual
+                 novo dos minigames; Mini Colosso que rola; kit inicial com moedas.
+1.0.413 – 1.0.424 Auras no contorno do corpo e Varinha de Auras (contornos e fumaças), auras nas lutas, animações de
+                 corpo inteiro do jogador, Ronin, Pantan0 e Herfestus; 4ª provação do Pantan0 (Foco); Ronin só toma
+                 dano de espada.
+1.0.425 – 1.0.431 Soberano dos Afogados, Cúpula e o Tridente Soberano (Fúria das Marés); Barreira de Haste e Hélice na
+                 árvore da lança; Corrida do Rei; escudos em relevo; Óculos de Visão Noturna; comando de estruturas
+                 com lista.
+1.0.432 – 1.0.444 4ª provação do Rei (Lado a Lado) com o Xifty e a Lança da Fenda; Manopla do Destino e o Meteoro do
+                 Destino; animações e efeitos novos nas habilidades; céu da Capital em movimento.
+1.0.445 – 1.0.449 Ponte com o GS Studio, revisão de crashes e o Santuário do Comando com no mínimo 5.000 blocos entre
+                 um e outro.

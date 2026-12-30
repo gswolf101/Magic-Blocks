@@ -431,7 +431,7 @@ def crafting(recipe_file):
     for k, v in d.get('key', {}).items():
         first = v[0] if isinstance(v, list) else v
         key[k] = first.get('item') or '#' + first['tag']
-    if d['type'] == 'minecraft:crafting_shapeless':
+    if 'pattern' not in d:   # sem forma (inclusive tipos próprios do mod com 'ingredients')
         items = [(i.get('item') or '#' + i['tag']) for i in d['ingredients']]
         rows = [items[i:i + 3] for i in range(0, 9, 3)]
     else:
@@ -1765,9 +1765,15 @@ HARPY_SKILLS = table([
     ('Garras de Rapina / Plumagem Densa', '+10% de dano / +10% de redução de dano transformada.', '-'),
     ('Corrente Ascendente', 'Sobe mais rápido voando (segure o pulo).', '-'),
     ('Harpia Real', 'O nó final: asas maiores com penas douradas, crista maior, <b>+15% de dano</b> e voo mais rápido. Libera a pintura das penas.', '-'),
-    ('Grito da Tempestade', 'Ativa (treino da Treinadora Renegada): joga longe tudo em 7 blocos, <b>10 de dano</b> e raios nos 4 inimigos mais perto.', '-'),
-    ('Coroa de Vento', 'Passiva (treino das Argolas): depois de 3 s sem levar dano, uma coroa de vento anula o próximo golpe.', '-'),
-    ('Asas de Comando', 'Passiva (Duelo no Pico): as harpias selvagens te deixam em paz e as de perto atacam quem te machuca.', '-'),
+    ('Grito da Tempestade', 'Ativa (missão 1 da Líder Renegada): coroa de seis raios, joga longe tudo em 7 blocos com <b>10 de dano</b>; os 4 mais perto levam um raio (+6, atordoados) e o eco do trovão dá mais 5.', '-'),
+    ('Coroa de Vento', 'Passiva (missão 4 da Líder Renegada): depois de 3 s sem levar dano, uma coroa de vento anula o próximo golpe, joga longe quem bateu e dá Velocidade II por 2 s.', '-'),
+    ('Asas de Comando', 'Passiva (missão 5 da Líder Renegada): as harpias selvagens te deixam em paz e as de perto atacam quem te machuca, com Força e Velocidade por 10 s.'),
+    ('Garra do Falcão', 'Ativa (missão 2 da Líder Renegada): voando, segure 2 s, marque um alvo e solte para mergulhar (<b>20 de dano</b>, o alvo cai e fica lento) e voltar para o alto.', '-'),
+    ('Olhos de Águia', 'Atacando de cima, +20% de dano.', '-'),
+    ('Fogo', 'Elemento (missão 5): <b>Alma de Fogo</b> (imune a fogo transformada), <b>Voo Flamejante</b> (segure 3 s: voa e ataca mais rápido nas próprias chamas, perdendo 1 coração por segundo; quem encosta pega fogo) e <b>Canhão de Chamas</b> (bola de fogo dos pés, 10 de dano em 2,5 blocos, sem quebrar blocos).', '-'),
+    ('Folha', 'Elemento: <b>Alma da Floresta</b> (Regeneração perto da natureza), <b>Escudo de Folhas</b> (uma folha gigante segura um golpe e vira espinhos; recarga de 1,5 min) e <b>Reforços da Natureza</b> (segure 2 s: 3 abelhas lutam por você e o pólen cura).', '-'),
+    ('Água', 'Elemento: <b>Voo Aquático</b> (rápida na água, fôlego 70% maior), <b>Corrente Marinha</b> (segure 2 s: redemoinho que puxa, afoga e explode no fim) e <b>Tempestade</b> (chuva em 10 blocos: os outros ficam 20% mais lentos e cai um raio a cada 2 s).', '-'),
+    ('Raio', 'Elemento: <b>Para-Raios</b>, <b>Dash Relâmpago</b> (o choque salta para até 3 inimigos) e <b>Voo da Luz</b> (dispara no dobro da velocidade, com um clarão que cega quem está a 6 blocos).', '-'),
 ], head=('Habilidade', 'O que faz', 'Mana'))
 
 CRIATURAS.extend([
@@ -1775,7 +1781,7 @@ CRIATURAS.extend([
      'Transformada você <b>voa</b> (pule duas vezes), não leva dano de queda, recebe <b>25% menos dano</b> e causa <b>15% mais</b>; gasta 1 de mana a cada 15 s. '
      'Voando, os itens das mãos ficam presos nos pés. O colar tem uma árvore própria de habilidades (espaços <b>Usar</b> e <b>Segurar Bater</b>), '
      'pode ser pintado com corantes na bancada e <b>não se perde ao morrer</b>. Em <b>Forma</b> você escolhe a aparência: Harpia, Rainha (com a Harpia Real), '
-     'Viajante (com o colar da Viajante) ou Renegada (vencendo o Duelo no Pico).',
+     'Viajante (com o colar da Viajante) ou Renegada (missão 3 da Líder Renegada).',
      [note('Prêmio da primeira <b>Corrida de Aros</b> da <a href="criaturas.html#rainha-das-harpias">Rainha das Harpias</a>. '
            'Juntando com a <b>Pena do Viajante</b> na bancada vira o <b>Colar da Harpia Viajante</b> (libera a forma Viajante).'),
       crafting('traveler_necklace'), HARPY_SKILLS]),
@@ -1885,11 +1891,6 @@ dados_criaturas.CRIATURAS_DADOS.extend([
          spawn='No <a href="estruturas.html#ninho-das-renegadas">Ninho das Renegadas</a>, no topo dos picos irregulares, congelados e pedregosos.',
          desc='Harpias brancas com detalhes vermelhos que largaram o Reino das Nuvens. <b>Neutras</b>: defendem o ninho dos monstros e revidam se apanharem. '
               'Provocam quem passa usando a Crina da Rainha.'),
-    dict(key='treinadora-renegada', name='Treinadora Renegada', egg='renegade_trainer_spawn_egg', model='proc:renegade_harpy',
-         spawn='No <a href="estruturas.html#ninho-das-renegadas">Ninho das Renegadas</a>.',
-         desc='Dá três treinos de harpia (precisa do Colar da Harpia): <b>Caçada no Penhasco</b> (mergulhe nos 6 alvos da encosta em 90 s) ensina o '
-              '<b>Grito da Tempestade</b>; <b>Argolas do Pico</b> (8 argolas em ordem em 50 s) ensina a <b>Coroa de Vento</b>; <b>Duelo no Pico</b> (200 de vida; ela cansa '
-              'a cada 2 ataques e você perde se cair a 6 de vida) ensina as <b>Asas de Comando</b> e libera a <b>Forma Renegada</b>. Depois, revanche sem prêmio.'),
     dict(key='salamandra-de-vidro', name='Salamandra de Vidro', egg='glass_salamander_spawn_egg', model='proc:glass_salamander',
          spawn='<b>Lagos de Lava</b> (Nether), andando sobre a lava.',
          desc='Lagarto de vidro vulcânico com o fogo aparecendo por dentro (20 de vida). <b>Neutra</b>: só ataca quem bate nela. Com água (balde, poção de água '
@@ -1983,12 +1984,301 @@ ARMAS.append(('magicblocks:fate_gauntlet', 'A <b>Manopla do Destino</b> fica cra
         ('Voltar no Tempo', 'Refaz seus últimos 5 segundos de trás para frente e devolve a vida que você tinha. Nada te acerta no caminho. Recarga de 30 segundos.', '3; de graça com 100 de dano'),
     ], ('Habilidade', 'O que faz', 'Mana'))]))
 
+# ---- Magic Update 2 (1.0.352 a 1.0.449): a Capital, o Bloco de Comando, o General Ork, a aldeia goblin que cresce, a Líder
+# Renegada, o Soberano dos Afogados, a provação do Rei com o Xifty, montarias, artefatos do Engenheiro, auras e minigames.
+CAPITAL_LINK = 'dimensoes.html#dim-capital'
+
+
+def _first_frame_icon(*names):
+    """Ícone de textura animada (tira vertical): primeiro quadro de cada camada, uma por cima da outra."""
+    out = None
+    for n in names:
+        im = Image.open(os.path.join(MOD_TEX, 'item', n + '.png')).convert('RGBA')
+        im = im.crop((0, 0, im.width, im.width)).resize((16, 16), Image.LANCZOS)
+        out = im if out is None else Image.alpha_composite(out, im)
+    return flat(out)
+
+
+ICON_BUILDERS['magicblocks:rift_spear'] = lambda: _first_frame_icon('rift_spear', 'rift_spear_glow')
+# o Cajado da Alma Ardente é desenhado por código (builtin/entity): ícone = Cajado Ancestral em brasa
+ICON_BUILDERS['magicblocks:burning_soul_staff'] = lambda: tint(Image.open(os.path.join(SITE, 'img', 'icons', 'magicblocks_ancestral_staff.png')).convert('RGBA'), (255, 120, 60))
+M_ = 'magicblocks:'
+
+ARMAS.extend([
+    ('magicblocks:burning_soul_staff', 'O <b>Cajado da Alma Ardente</b> é a evolução do Cajado Ancestral (fica com tudo o que ele tinha). Com um <b>Bloco Mágico</b> '
+     'equipado, os poderes do bloco ficam <b>30% mais fortes</b>, com <b>20% mais alcance</b>, e põem fogo no alvo. Alguns blocos ganham um poder próprio: '
+     'Gelo carrega 40% mais rápido, TNT lança 2 TNTs em leque, o Vazio abre um buraco maior, a onda do Sculk chega a 32 blocos, o Dourado faz o Midas na metade '
+     'do tempo, a floresta da Folha apaga o fogo de quem cura, a Água vira vapor fervendo e o Fogo solta 4 orbes. <b>Sem bloco</b>: onda de fogo em leque ou '
+     'bola de alma carregada.',
+     [note('<a href="fabricacao.html#burning-soul-staff">Ritual</a>: Cajado Ancestral no altar com 4 Barras de Blazesteel, 2 Varas de Blaze, 1 Orbe de Mana e '
+           '1 Coração de Brasa (15.000 de energia). Os Cajados Ancestral e Arcano também ganharam uma <b>magia básica sem bloco</b>: raio rápido, ou raio '
+           'carregado que explode.')]),
+    ('magicblocks:war_cleaver', 'O <b>Cutelo de Guerra</b> é o machado de batalha do <a href="criaturas.html#general-ork">General Ork</a>. Conta como <b>espada e machado</b> '
+     '(Guerreiro e Bárbaro) e, na Mesa de Maestria, abre um espaço de habilidade com as da Espada e do Machado. Cada monstro morto com ele na mão soma '
+     '<b>+0,5 de dano</b>, guardado no próprio cutelo, até <b>+80</b> (160 mortes): as manchas de sangue acendem em +40 e brilham vermelhas em +80. '
+     'Dá <b>dano dobrado em orks</b>.',
+     [note('Cai do General Ork: certo na primeira vitória, depois 10%. Dá para <b>entregar ao Rei Goblin</b> (clique com o cutelo olhando para ele): ele passa a '
+           'bater em dobro nos orks e paga <b>16 esmeraldas</b>, mais 1 a cada +2 de dano que o cutelo já tinha (até 56).')]),
+    ('magicblocks:royal_sword', 'A <b>Espada Real</b> é exclusiva da <a href="%s">Ferraria Real</a>, só para quem venceu o <b>General</b> da Capital. '
+     '<b>40 de dano</b>, e a cada 4 golpes sai o <b>Corte Real</b>.' % CAPITAL_LINK, []),
+    ('magicblocks:royal_whetstone', 'A <b>Pedra de Amolar Real</b>, feita pelo Ferreiro da Capital. No <b>cinto do Curios ou na barra de atalhos</b> ela age sozinha: '
+     'cada golpe corpo a corpo dá <b>+3 de dano</b> e gasta 1 de durabilidade da pedra. <b>Ativa</b>: com a pedra na segunda mão e a arma na principal, segure '
+     'o botão de usar por 5 s (animação de amolar, com o minigame <b>Afiar a Lâmina</b>): a arma ganha <b>+20% de dano</b> por uma quantidade de golpes que '
+     'aparece na descrição e na tela a cada ataque.', []),
+    ('magicblocks:sovereign_trident', 'O <b>Tridente Soberano</b> (Lanceiro e Atirador): <b>40 de dano</b>, +1 de alcance, 50% de chance de afogar o alvo e mais '
+     'velocidade molhado. Na mão, a água não atrapalha (anda, pula, respira e minera como fora dela), dá para <b>voar dentro da água</b> (dois toques no pulo) '
+     'e não há dano de queda. Tem um espaço de habilidade só dele, com a <b>Fúria das Marés</b>: o botão direito entra e sai do <b>modo de tiro</b>; '
+     'um toque no esquerdo atira uma esfera de água (5% da água) e segurar carrega um <b>laser</b> de 15 golpes de 3 a 5 de dano, que vai de 10 a 40 blocos '
+     'conforme a carga e gasta toda a água. Vazio, ele enche com 2 de mana em 1 s (de graça na água ou na chuva).',
+     [note('Feito na 4ª provação do <a href="criaturas.html#soberano-dos-afogados">Soberano dos Afogados</a>: tridente comum, bigorna, Coração do Mar e 4 barras de ouro.')]),
+    ('magicblocks:rift_spear', 'A <b>Lança da Fenda</b>, do <a href="criaturas.html#xifty">Xifty</a>: <b>85 de dano</b> e inquebrável. Cada golpe deixa um '
+     '<b>corte no ar</b> que acerta de novo 1 s depois e rouba um efeito bom do inimigo por até 10 s. Botão direito: arremessa a lança e abre uma fenda; '
+     'aperte de novo para sair por ela com um golpe em área. O fragmento flutua numa coroa de ouro e as partes de luz brilham no escuro.',
+     [note('Garantida na primeira vitória contra o Xifty, na 4ª provação do Rei da Capital.')]),
+    ('magicblocks:reinforced_chestplate', 'A <b>Armadura Reforçada</b> tem <b>25% mais defesa que a de diamante</b>: elmo com viseira e crista, peitoral com '
+     'emblema, ombreiras, joelheiras e botas com biqueira.',
+     [note('Vendida pelo <b>Ferreiro</b> da <a href="%s">Capital</a> por moedas de prata e material.' % CAPITAL_LINK)]),
+    ('magicblocks:night_goggles', 'Os <b>Óculos de Visão Noturna</b> dão visão noturna no espaço do capacete (2 de armadura) ou no de cabeça do Curios.',
+     [crafting('night_goggles')]),
+    ('magicblocks:mutant_tooth', 'Os <b>artefatos do Engenheiro</b> da <a href="%s">Capital</a>, vendidos por moedas de prata (vários também aparecem em baús do mundo: '
+     'masmorra, mina, fortaleza, templos, naufrágio, tesouro enterrado, iglu, cidade antiga e cidade do End). Todos aparecem em 3D no jogador.' % CAPITAL_LINK,
+     [table([
+         ('Dente de Mutante', 'Cinto do Curios ou vestido como calça (8 de defesa; também imbuído numa calça na Bancada da Natureza): o Amuleto do Alfa e os '
+          'Colares da Harpia, do Primata e o Núcleo do Golem não gastam mana para transformar nem para manter a forma. Fica pendurado na cintura.'),
+         ('Relógio Arcano', 'Amuleto: mostra o dia, a hora e a recarga dos itens da barra.'),
+         ('Monóculo Analisador', 'Capacete (1 de defesa) ou cabeça do Curios: vida e armadura da criatura que você olha e barra de vida em cima de cada uma.'),
+         ('Bússola de Pó Estelar', 'Botão direito: direção e distância da estrutura do mod mais perto que você ainda não visitou.'),
+         ('Pulseira Antigravidade', 'Se você cair no vazio, volta para o último chão firme (recarga de 5 min). Não age no Overworld nem na Capital.'),
+         ('Engrenagem da Sorte', 'Amuleto: +1 de Pilhagem.'),
+         ('Cinto de Ferramentas', 'Ao começar a quebrar um bloco, troca para a melhor ferramenta da barra (agachado não troca).'),
+         ('Medidor de Mana', 'Amuleto: mostra a mana exata e quanto falta para o próximo ponto.'),
+         ('Botas de Gelo Rúnico', '2 de defesa: congelam a água e esfriam a lava em pedra negra por 3 s, até montado. Agachado desliga.'),
+         ('Elmo de Mergulho', 'Capacete (2 de defesa) ou cabeça do Curios: o fôlego não acaba e você enxerga no escuro debaixo d\'água.'),
+         ('Amplificador de Talismã', 'Amuleto: +25% de dano nos ataques com um Bloco Mágico na mão.'),
+         ('Garfo de Bebê', 'No cinto ou na barra, come sozinho as comidas do inventário. Clique com ele para escolher até 9 comidas em "Pode comer" ou '
+          '"Não pode comer". Comidas que fazem mal ficam por último.'),
+         ('Trombeta do Cerco', 'Começa na hora um Cerco à Capital (45 de prata).'),
+     ], head=('Artefato', 'O que faz'))]),
+])
+
+RECURSOS.extend([
+    ('magicblocks:silver_coin', 'A <b>Moeda de Prata</b> é o dinheiro da <a href="%s">Capital</a>: lojas, Guilda, Estábulo e a viagem de carroça (10 moedas). '
+     'Todo kit inicial vem com 10 a 50 moedas, os baús do mundo também têm, o Caçador do Acampamento paga por Orelhas de Goblin e a Guilda paga os contratos.' % CAPITAL_LINK, []),
+    ('magicblocks:cure_crystal', 'O <b>Médico</b> da Capital vende o <b>Cristal de Cura</b> (cura 5 de vida) e o <b>Anel de Reparo Vital</b> (dobra toda a cura, '
+     'no inventário ou no Curios), além de poções de cura e regeneração, mel, melancia reluzente e maçã dourada.', []),
+    ('magicblocks:bestiary', 'O <b>Bestiário</b> tem todas as criaturas do mod, com um capítulo por dimensão (Superfície, Nether, Vazio, Forja Primordial e Capital). '
+     'Cada criatura mostra o modelo 3D, a dificuldade (Couro a Manilium), onde aparece e os drops com a chance. Todo jogador recebe um ao entrar no mundo. '
+     'O <b>Guia</b> agora segue a sua progressão em 8 capítulos, cada um com um objetivo que libera o próximo.',
+     [crafting('bestiary')]),
+    ('magicblocks:war_horn', 'O <b>Chifre de Guerra</b> cai do General Ork (20%): ao tocar, os goblins perto ganham <b>Força e Velocidade</b> por 30 s (espera de 60 s).', []),
+    ('magicblocks:smith_manual', 'O <b>Manual do Ferreiro</b> é a parte secreta do Ferreiro da Capital: aparece depois de 3 encomendas. No cinto ou na barra, ao '
+     'olhar para um rebolo com joia, a joia igual do inventário vai sozinha para a segunda mão. Errar o minigame de <b>Lapidar Joia</b> tem 50% de chance '
+     'de não quebrar a joia.', []),
+])
+
+CRIATURAS.extend([
+    ('magicblocks:griffin_whistle', 'As <b>montarias arcanas</b> são vendidas pelo <b>Cavalariço</b> no Estábulo da <a href="%s">Capital</a>. O apito chama a '
+     'montaria; perto dela, guarda de volta (com a vida); longe, ela vem até você. Só o dono monta. Se cair em combate, descansa no apito por 5 minutos e '
+     'volta com a vida cheia.' % CAPITAL_LINK,
+     [table([
+         ('Apito do Grifo (120 de prata)', 'O Grifo anda e voa. Voar gasta fôlego (barra acima da hotbar), que recarrega no chão. Pular levanta voo, olhar para '
+          'baixo desce, correr acelera. Sem dano de queda. Leva um baú (clique com um baú; agachado abre) e 2 jogadores.'),
+         ('Apito do Lobo Rúnico (80 de prata)', 'Muito rápido, sobe blocos inteiros, pula alto e aguenta quedas de até 10 blocos. As runas brilham no escuro '
+          'e um corante pinta as runas.'),
+         ('Petisco de Montaria (4 por 3 de prata)', 'Cura 12 de vida e enche o fôlego.'),
+         ('Ferraduras Rúnicas', 'Da Ferraria Real: +15% de velocidade no Lobo ou no Grifo.'),
+     ], head=('Item', 'O que faz'))]),
+    ('magicblocks:wyvern_pillion', 'A <b>Garupa de Wyvern</b> vai na wyvern domada: ela passa a levar <b>+1 jogador</b> atrás do dono.', [crafting('wyvern_pillion')]),
+    ('magicblocks:renegade_necklace', 'O <b>Colar da Harpia Renegada</b> (vermelho) é o prêmio da Caçada da <a href="criaturas.html#lider-renegada">Líder Renegada</a> '
+     'para quem ainda não tem colar. Com ele as penas ficam vermelhas, e o visual de mercador vira um mercador renegado. Segurando a <b>Pena do Viajante</b> e '
+     'clicando com o botão direito, a pena prende no colar (vestido ou no inventário) e ele vira o <b>Colar da Viajante Renegada</b>, que vale como os dois e '
+     'mantém cor, nome e encantamentos.', []),
+    ('magicblocks:test_aura_wand', 'As <b>auras</b> são contornos em volta do corpo, da armadura e da arma. A aba <b>Testes</b> do criativo tem a <b>Varinha de Auras</b>, '
+     'que liga uma aura em quem estiver na mira (um corante na outra mão muda a cor), e os <b>itens de treino dos minigames</b>, que não gastam nem dão nada. '
+     'Nas lutas: o Rei solta uma fumaça laranja que esquenta a cada golpe que leva, o General brilha em luz amarela de paladino, o Pantan0 junta fumaça roxa '
+     'na transformação, o Espírito de Luta envolve o corpo numa Fumaça Viva azul e as Fúrias, numa fumaça vermelha.',
+     [table([
+         ('Contornos', 'Chama, Fúria, Relâmpago, Sombra, Cristal, Ondas, Sagrada, Água, Veneno, Galáxia, Prisma, Pixelada, Neon, Pulsar, Arco-íris, Duas Cores, '
+          'Cometa, Tracejado, Interferência e Manilium.'),
+         ('Fumaças', 'Fumaça, Véu, Brasa, Espectral, Arco-íris, Manilium e Fumaça Viva.'),
+         ('Minigames', 'Caldeirão (Alquimista), Lapidar Joia (gemas no rebolo), Afiar a Lâmina (Pedra de Amolar), Forjar a Espada, Balança da Vida e da Morte e '
+          'Equilíbrio da Alma (ataques da Morte), Disputa de Espadas (W, A, S e D na ordem, melhor de 3, contra o Rei ou na Investida Real) e as provações '
+          'de cada mestre.'),
+     ], head=('', 'Quais'))]),
+])
+
+for _lst in (ARMAS, CRIATURAS):   # textos que mudaram no Magic Update 2
+    for _i, _e in enumerate(_lst):
+        if _e[0] == 'magicblocks:death_scythe':
+            _lst[_i] = (_e[0], _e[1].replace('<b>25 de dano</b>', '<b>35 de dano</b>'), _e[2])
+        elif _e[0] == 'magicblocks:celestial_bracelet':
+            _lst[_i] = (_e[0], _e[1].split(' <b>Modo guarda</b>')[0] + ' <b>Na segunda mão</b> ele é um escudo pequeno: segure o botão direito para '
+                        'levantar, com qualquer coisa (ou nada) na mão principal; com espada, machado ou lança, o escudo sobe direto, sem agachar. '
+                        'Conta como escudo para as classes de escudo e segura até o lança-chamas.', _e[2])
+        elif _e[0] == 'magicblocks:wind_route':
+            _lst[_i] = (_e[0], 'A <b>Rota do Vento</b>: óculos de aviador com uma pena. Vai na cabeça (capacete ou Curios). Uma harpia transformada com eles '
+                        '<b>plana como de elytra</b> segurando o botão de correr, e segurar W bate as asas para a frente, até subindo.', _e[2])
+
+for _m in dados_criaturas.CRIATURAS_DADOS:
+    if _m['key'] == 'rei-goblin':
+        _m['desc'] = ('O dono da Aldeia Goblin. Pede <b>20 Ossos de Ork</b> (dá a Coroa Goblin) e, quando o Construtor chega, uma provação: levantar um '
+                      '<b>Pomar</b>, uma <b>Mina</b>, um <b>Silo</b> e um <b>Estoque</b> (fale com ele para ver o que falta). Os colhedores levam a colheita para o '
+                      'silo e os mineiros levam os minérios (inclusive os do mod) para o estoque. Pronta a aldeia, vem o <b>Ataque dos Orks</b>: 3 ondas de uma '
+                      'direção só, que derrubam os muros; todos os goblins lutam e a 3ª onda traz o <a href="#general-ork">General Ork</a>. Vencer dá '
+                      'esmeraldas, diamantes, Ossos de Ork e o troféu do Ork. Ele também compra o <b>Cutelo de Guerra</b>.')
+    elif _m['key'] == 'ronin':
+        _m['desc'] = ('Dá as provas da espada. No duelo ele <b>só toma dano de espada</b>: com machado, lança ou punho ele avisa e não se fere. '
+                      'Os avanços e o salto param antes de paredes e de buracos.')
+    elif _m['key'] == 'pantano':
+        _m['desc'] = ('Dá as provações da adaga. Depois da terceira ele avisa que falta a <b>quarta</b>, que ensina o <b>Foco</b> (Shift + botão direito '
+                      'com uma adaga em cada mão) e pede uma Adaga Abissal na mochila.')
+    elif _m['key'] == 'morte':
+        _m['desc'] = ('Ceifador de <b>780 de vida</b>, com barra de chefe própria. Ataque novo, a <b>Balança da Vida e da Morte</b>: ela acorrenta você e uma '
+                      'balança aparece na tela; o botão esquerdo põe peso na Vida e o direito tira. Deixe a balança equilibrada por 1,5 s antes dos 10 s '
+                      'para soltar as correntes e fazer a Morte cambalear; se não, você toma 20% da vida máxima, ignorando a armadura. A fase da alma é o '
+                      '<b>Equilíbrio da Alma</b>. Solta 1 Essência Penitente (50%).')
+
+dados_criaturas.CRIATURAS_DADOS.extend([
+    dict(key='lider-renegada', name='Líder Renegada', egg='renegade_trainer_spawn_egg', model='proc:renegade_harpy',
+         spawn='No trono do <a href="estruturas.html#ninho-das-renegadas">Ninho das Renegadas</a>. Maior que as outras e fica parada no trono.',
+         desc='Dá <b>5 missões</b>: <b>1.</b> Reconstruir a vila (20 Bagas-de-Nuvem e 32 troncos) ensina o <b>Grito da Tempestade</b>; <b>2.</b> Caçada (5 coelhos '
+              'fora da montanha) dá a <b>Garra do Falcão</b> e o Colar da Harpia Renegada; <b>3.</b> Defesa do Ninho (3 ondas de harpias invasoras) libera a '
+              '<b>Forma Renegada</b>; <b>4.</b> A energia estranha (3 Bonecos de Slime, os Blocos Verdadeiros de Fogo, Água, Raio e Folha e 1 Orbe de Mana) '
+              'ensina a <b>Coroa de Vento</b>; <b>5.</b> As Magas Renegadas (4 magas que atiram magia dos blocos) deixa você escolher o seu <b>elemento de '
+              'harpia</b> para sempre (Fogo, Folha, Água ou Raio, cada um com três magias) e dá as <b>Asas de Comando</b>. Chance do troféu ao vencer o duelo.'),
+    dict(key='general-ork', name='General Ork (chefe)', egg='ork_general_spawn_egg', model=None,
+         spawn='Lidera a 3ª onda do Ataque dos Orks à <a href="estruturas.html#aldeia-goblin">Aldeia Goblin</a>, com o Chefe Ork de guarda-costas. '
+               'Também vem na última onda do Cerco à Capital.',
+         desc='<b>900 de vida</b> e barra de chefe. Usa os golpes do Ork e mais: <b>Toque do Chifre</b> (chama 2 orks, no máximo 4, e dá Força aos orks perto) '
+              'e <b>Estandarte</b> (crava uma bandeira com onda de choque; os orks em volta tomam metade do dano enquanto ela estiver de pé: quebre a bandeira). '
+              'Na metade da vida rasga a capa, os olhos e as runas ficam vermelhos e vem o <b>Redemoinho</b> (anel vermelho no chão avisa): gira cortando '
+              'várias vezes e no fim fica tonto, tomando +35% de dano. O troféu do General cai em 15% das vitórias.',
+         drops=[(M_ + 'war_cleaver', '1', '1ª vitória; depois 10%'), (M_ + 'war_horn', '1', '20%'), (M_ + 'ork_bone', 'vários', '100%')]),
+    dict(key='bloco-de-comando', name='Bloco de Comando (chefe)', egg='command_boss', model=None,
+         spawn='Ritual no <a href="fabricacao.html#command-boss">Altar de Rituais</a> (o <a href="estruturas.html#santuario-do-comando">Santuário do Comando</a> '
+               'já tem o altar meio montado).',
+         desc='Um bloco de comando gigante que voa, com <b>2.000 de vida</b>. Cada ataque é um "comando" que aparece na tela e é marcado no chão antes: '
+              'teleportar você para o alto, gaiola de vidro, TNT, raio laser, mergulho no chão (quando cai fica vulnerável e leva mais dano), tempestade de '
+              'raios, invocar monstros, noite e zona da morte. Três fases, como os três tipos de bloco de comando: <b>Impulso</b> (laranja), <b>Repetição</b> '
+              '(roxo) e <b>Corrente</b> (verde, que executa dois comandos ao mesmo tempo).',
+         drops=[('minecraft:nether_star', '1', '100%'), ('minecraft:diamond', '8', '100%'), (M_ + 'mana_orb', '2', '100%')]),
+    dict(key='soberano-dos-afogados', name='Soberano dos Afogados (chefe)', egg='drowned_sovereign_spawn_egg', model='skin',
+         layers=[('drowned_sovereign.png', None, False)],
+         spawn='Na <a href="estruturas.html#cupula-do-soberano">Cúpula do Soberano</a>, no fundo dos oceanos profundos.',
+         desc='Mestre do tridente, com <b>4 provações</b>: <b>1.</b> começa sozinha quando você entra na cúpula: 1.000 de vida, estocada, salto e um jato de '
+              'água que só se evita atrás das pedras; <b>2.</b> um Coração do Mar para fazer as pazes ensina a <b>Barreira de Haste</b>; <b>3.</b> defender o '
+              'coração da cúpula de 4 ondas de <b>Afogados Invasores</b>, ao lado dele, ensina a <b>Hélice</b>; <b>4.</b> tridente comum, bigorna, Coração do Mar '
+              'e 4 barras de ouro viram o <b>Tridente Soberano</b>. A Barreira de Haste e a Hélice também são compradas na árvore da Lança.'),
+    dict(key='general', name='General (Capital)', egg='capital_general', model='skin', layers=[('capital_general.png', None, False)],
+         spawn='No castelo da <a href="%s">Capital</a>: entrar no castelo abre a tela de desafio. Depois de vencido, espera na entrada.' % CAPITAL_LINK,
+         desc='As <b>Provações do General</b>: primeiro a guarda real (guardas de espada e escudo, lanceiros, arqueiros e uma maga, com 200 de vida cada, que '
+              'marcam os golpes no chão, cercam, fazem chuva de flechas, revivem e põem barreiras), depois o <b>General</b> (600 de vida, 3 fases): corte '
+              'lunar, investida, ondas de choque, chuva de lâminas, postura de contra-ataque e chama a guarda em 60% e 30% da vida. Ninguém morre: quem perde '
+              'acorda fora da arena. Vencer libera a sala do trono e a Espada Real. <b>Revanche</b> a cada vez 5% mais forte, com 15% de chance do troféu.'),
+    dict(key='rei-da-capital', name='Rei da Capital', egg='capital_king', model='skin', layers=[('capital_king.png', None, False)],
+         spawn='No trono do castelo da <a href="%s">Capital</a>, ao lado da <b>Rainha</b>. Só quem venceu o General passa da linha da sala do trono.' % CAPITAL_LINK,
+         desc='Quatro provações: <b>1.</b> entregar o <b>coração de três chefes diferentes</b> (clique neles na tela), senão ele nem conversa. '
+              '<b>2.</b> Peça "Por favor, me treine": duelo sem barra de vida, em que você precisa acertar 3 golpes na hora certa. Ele luta em 3 fases '
+              '(Investida de Corte, Passo Fantasma, Estrela da Coroa, Giro Real, Lâmina em Queda com onda no chão, Investida Imparável que ricocheteia), '
+              'cada golpe dele tira um terço da sua vida, e a cada 3 ataques vem a <b>Investida Real</b>, que abre a <b>Disputa de Espadas</b> (W, A, S e D na '
+              'ordem); vencer a disputa atordoa o Rei por 3 s. Nada de voar nem de colocar blocos. Ensina a <b>Investida Real</b> (segure 1,2 s e solte; '
+              'contra outro jogador armado também abre a disputa) e vencer sem comer nem beber rende 64 moedas de prata. <b>3.</b> <b>Corrida do Rei</b> pelos '
+              '3 andares da cidade, passando pelos arcos com os guardas tentando atrasar (cada guarda derrubado devolve 5 s); 64 moedas na primeira vitória. '
+              '<b>4.</b> <b>Lado a Lado</b>: o Rei luta com um machado gigante (9 ataques; quando o machado prende no chão é a hora de bater) até o '
+              '<a href="#xifty">Xifty</a> cair do céu, e daí os dois lutam juntos.'),
+    dict(key='xifty', name='Xifty, o Ladrão de Coroas (chefe)', egg='capital_xifty', model='skin', layers=[('capital_xifty.png', None, False)],
+         spawn='Cai do céu num meteoro, por uma fenda, no meio da 4ª provação do <a href="#rei-da-capital">Rei da Capital</a>.',
+         desc='Chefe com cenas próprias, dez ataques e uma transformação: lança arremessada que abre fendas, cortes cruzados, ondas pelo chão, choque de lâminas '
+              'com o Rei em volta de você e, transformado, lanças saindo de fendas e o redemoinho roubado do Rei. Contra ele dá para morrer de verdade (o totem '
+              'funciona). No fim, ele segura a sua lâmina entre as mãos: acerte 5 brechas douradas antes de errar 3. Nada de blocos, baldes ou voo.',
+         drops=[(M_ + 'rift_spear', '1', '1ª vitória')]),
+    dict(key='ladrao', name='Ladrão', egg='capital_thief_spawn_egg', model='skin', layers=[('capital_thief.png', None, False)],
+         spawn='No 1º andar da <a href="%s">Capital</a>, disfarçado de morador.' % CAPITAL_LINK,
+         desc='Rouba o item da sua mão e sai correndo. Se apanhar, revida com o item roubado (arcos, bestas e armas de fogo atiram, tridentes e poções são '
+              'arremessados, escudos bloqueiam, espadas investem, machados quebram o escudo) e com magia dos blocos, cajados e braceletes. Marca no chão '
+              'antes de atacar. Derrotado, devolve o item e paga moedas de prata.'),
+    dict(key='gente-da-capital', name='Gente da Capital', egg='capital_guard', model='skin', layers=[('capital_guard.png', None, False)],
+         spawn='Por toda a <a href="%s">Capital</a>.' % CAPITAL_LINK,
+         desc='<b>Moradores</b> (cada um com a sua aparência) andam pela cidade e reconstroem o que foi destruído; <b>32 guardas</b> patrulham, lutam em grupo e '
+              'marcam os golpes no chão; <b>Arqueiros e Magos de Batalha</b> se espalham pela cidade; <b>Médicos</b> reanimam os caídos e 2 <b>Magos '
+              'Curandeiros</b> andam com 3 guardas de escolta. Ninguém morre: fica caído até ser reanimado (atacar um caído mata de verdade), e os mortos '
+              'voltam a cada 10 minutos. Atacar um morador chama os guardas.'),
+    dict(key='lojistas-da-capital', name='Lojistas da Capital', egg='shopkeeper_smithy', model='skin', layers=[('shopkeeper_smithy.png', None, False)],
+         spawn='Nas lojas do nível de baixo da <a href="%s">Capital</a> e no Estábulo.' % CAPITAL_LINK,
+         desc='<b>Ferreiro</b> (Ferraria Real: Katana do Ronin, Adaga Abissal, Armadura Reforçada, Pedra de Amolar, Ferraduras e a Espada Real), <b>Mestre da '
+              'Guilda</b> (contratos de caça, gato perdido, entregas, coleta e pesca, pagos em prata), <b>Alquimista</b> (elixires no caldeirão), <b>Médico</b>, '
+              '<b>Engenheiro</b> (artefatos) e <b>Cavalariço</b> (montarias). Não morrem: caídos, descansam no balcão por 5 minutos.'),
+    dict(key='grifo', name='Grifo', egg='griffin', model=None,
+         spawn='Montaria do Estábulo da <a href="%s">Capital</a> (Apito do Grifo).' % CAPITAL_LINK,
+         desc='Patas de águia na frente e de leão atrás, 60 de vida. Anda, voa gastando fôlego, plana sem fôlego, leva baú e 2 jogadores e não leva dano de queda.'),
+    dict(key='lobo-runico', name='Lobo Rúnico', egg='runic_wolf', model=None,
+         spawn='Montaria do Estábulo da <a href="%s">Capital</a> (Apito do Lobo Rúnico).' % CAPITAL_LINK,
+         desc='50 de vida, muito rápido, sobe blocos inteiros e pula alto. As runas pulsam no escuro, brilham mais correndo e mudam de cor com corante.'),
+])
+for _e in dados_mundo.ESTRUTURAS:
+    if _e['key'] == 'ninho-das-renegadas':
+        _e['about'] = ('Um salão em cúpula embaixo do cume, com colunas de pedra cintadas de madeira, estandartes, praça com fogueira, ninhos de feno, poleiros, '
+                       'alvos de treino, estalactites e uma <b>claraboia</b> aberta até o topo do pico. Ao norte, o trono da <b>Líder Renegada</b>; a oeste, o '
+                       'canto das magas. Um túnel com arco de pedra leva à plataforma de pouso de toldo vermelho. As renegadas só defendem a caverna.')
+        _e['mob'] = 'lider-renegada'
+    elif _e['key'] == 'aldeia-goblin':
+        _e['about'] += (' Com a provação do Rei, a aldeia ganha <b>Pomar, Mina, Silo e Estoque</b>, e depois enfrenta o <b>Ataque dos Orks</b> com o '
+                        'General Ork.')
+    elif _e['key'] == 'acampamento':
+        _e['about'] += (' O <b>Viajante</b> espera com a carroça: leva você para a <a href="%s">Capital</a> por 10 moedas de prata.' % CAPITAL_LINK)
+
+dados_mundo.ESTRUTURAS.extend([
+    {'key': 'santuario-do-comando', 'name': 'Santuário do Comando', 'icon': 'minecraft:command_block', 'group': 'Superfície',
+     'where': 'Planícies (rara, no mínimo 5.000 blocos entre um e outro).', 'mob': 'bloco-de-comando',
+     'about': 'Ruína com o Altar de Rituais semi-montado e já carregado. As pistas do ritual estão nas pedras: raios no chão com as cores de cada golem, pilares '
+              'com molduras e uma inscrição. As molduras nunca soltam os blocos mágicos.'},
+    {'key': 'cupula-do-soberano', 'name': 'Cúpula do Soberano', 'icon': 'magicblocks:sovereign_trident', 'group': 'Oceano',
+     'where': 'Fundo dos oceanos profundos.', 'entry': 'magicblocks:sovereign_trident', 'mob': 'soberano-dos-afogados',
+     'about': 'Redoma de vidro seca no fundo do mar, com ruínas afogadas em volta e muitos afogados. Entrar começa a 1ª provação do <b>Soberano dos Afogados</b>.'},
+    {'key': 'meteoro-do-destino', 'name': 'Meteoro do Destino', 'icon': 'magicblocks:fate_gauntlet', 'group': 'Vazio',
+     'where': 'Qualquer bioma do Vazio (raríssimo, mais ou menos um a cada 10.000 blocos).', 'entry': 'magicblocks:fate_gauntlet',
+     'about': 'Cratera de borda erguida nas cores do Vazio, com o meteoro rachado ao meio, o miolo verde aceso (Rocha e Miolo do Destino) e a '
+              '<b>Manopla do Destino</b> cravada na fenda. O rastro da queda é a rampa de entrada.'},
+    {'key': 'cidade-da-capital', 'name': 'A Capital', 'icon': 'magicblocks:silver_coin', 'group': 'Capital',
+     'where': 'Dimensão própria: o Viajante do Acampamento leva por 10 moedas de prata.', 'mob': 'gente-da-capital',
+     'about': 'Ilha voadora de 3 níveis: a cidade com as casas da plebe, o comércio com as lojas e o Estábulo, e o castelo com a arena e o campo de treino. '
+              'Veja tudo na <a href="%s">aba Dimensões</a>.' % CAPITAL_LINK},
+])
+
+dados_mundo.DIMENSOES.append({
+    'key': 'capital', 'name': 'A Capital', 'icon': 'magicblocks:silver_coin',
+    'enter': ('Fale com o <b>Viajante</b>, que espera com a carroça em todo <a href="estruturas.html#acampamento">Acampamento</a>: por <b>10 moedas de prata</b> '
+              '(clique de novo em até 5 s para pagar) ele leva você pela estrada. O Viajante da praça traz você de volta de graça.'),
+    'about': ('Uma ilha voadora em 3 níveis no meio do espaço (o céu gira com o tempo, com nebulosas e estrelas cadentes). <b>Cair da ilha</b> leva de volta à '
+              'praça, mas tira 80% da vida que você tinha. <b>Morrer</b> manda os itens para um baú duplo na entrada (ou o corpo, com o mod Corpse). '
+              'Blocos da cidade quebrados não dão item e, como o que as explosões destroem, são reconstruídos pelos moradores um tempo depois; '
+              'os blocos que você colocou quebram normalmente.'),
+    'biomes': [
+        ('Nível 1: a cidade (200x200)', 'Praça da entrada com fonte de ametista, casas da plebe com cama e fornalha, muros, balistas nos cantos e o Ladrão.',
+         [('Gente da Capital', 'gente-da-capital'), ('Ladrão', 'ladrao')]),
+        ('Nível 2: o comércio (140x140)', 'Guilda, Ferraria, Alquimista, Médico e Engenheiro, cada loja com balcão e um outdoor no telhado, e o Estábulo.',
+         [('Lojistas da Capital', 'lojistas-da-capital'), ('Grifo', 'grifo'), ('Lobo Rúnico', 'lobo-runico')]),
+        ('Nível 3: o castelo (100x100)', 'Muralha com torres, palácio de três andares com sala do trono e aposentos reais, jardins, a arena das provações e o '
+         'campo de treino.', [('General', 'general'), ('Rei e Rainha', 'rei-da-capital'), ('Xifty', 'xifty')]),
+    ],
+    'extra': ('<b>Cerco à Capital</b>: a cada 3 a 5 dias de jogo (ou na hora, com a Trombeta do Cerco) goblins e harpias saem de fendas em 3 ondas; a última traz '
+              'um Ork e o General Ork. Os guardas defendem, e as 6 <b>balistas</b> (clique direito monta, 24 de dano) ajudam. Vencer dá 30 moedas de prata. '
+              '<b>Alquimista</b>: o elixir vai para o item da mão (armadura vestida, arma ou ferramenta na mão) e dura pela durabilidade; fazer de novo o '
+              'mesmo elixir sobe o nível. O preparo é o minigame do caldeirão.'),
+    'structures': ['cidade-da-capital'],
+})
+DIM_ENTRIES['capital'] = [e for e in ARMAS if e[0] in ('magicblocks:royal_sword', 'magicblocks:reinforced_chestplate')] + \
+    [e for e in CRIATURAS if e[0] == 'magicblocks:griffin_whistle']
+DIMENSOES = [e for d in dados_mundo.DIMENSOES for e in DIM_ENTRIES[d['key']]]
+
+
+
 PAGES = [
     ('recursos', 'Recursos', 'Materiais, essências e itens úteis.', RECURSOS),
     ('blocos', 'Blocos', 'Blocos que você coloca no mundo e os Blocos Mágicos, que flutuam na mão e dão poderes elementais.', BLOCOS + MAGICOS),
     ('armas-e-armaduras', 'Armas e Armaduras', 'Sets de armadura, armas, ferramentas e equipamentos.', ARMAS),
     ('criaturas', 'Criaturas', 'Cada criatura com o modelo 3D, onde aparece e o que solta; eventos e mecânicas.', CRIATURAS),
-    ('dimensoes', 'Dimensões', 'Forja Primordial, os biomas novos do Nether e o Vazio: como entrar, biomas e criaturas.', DIMENSOES),
+    ('dimensoes', 'Dimensões', 'Forja Primordial, os biomas novos do Nether, o Vazio e a Capital: como entrar, biomas e criaturas.', DIMENSOES),
 ]
 
 # Abas do topo, na ordem da reorganização; as secundárias ficam depois, menores.
@@ -2929,7 +3219,7 @@ HOME_TOPICS = [
     ('classes', 'Classes', 'As 8 classes e os itens de cada uma.', ['magicblocks:apprentice_wand', 'minecraft:iron_sword', 'magicblocks:iron_spear', 'magicblocks:iron_dagger', 'magicblocks:iron_gauntlet']),
     ('armas-e-armaduras', 'Armas e Armaduras', 'Sets, armas, ferramentas e equipamentos.', None),
     ('criaturas', 'Criaturas', 'Modelos 3D, onde aparecem e o que soltam.', None),
-    ('dimensoes', 'Dimensões', 'Forja Primordial, Nether e o Vazio.', [d['icon'] for d in dados_mundo.DIMENSOES]),
+    ('dimensoes', 'Dimensões', 'Forja Primordial, Nether, Vazio e a Capital.', [d['icon'] for d in dados_mundo.DIMENSOES]),
     ('estruturas', 'Estruturas', 'Torres, aldeias, arenas e covis pelo mundo.', [e['icon'] for e in dados_mundo.ESTRUTURAS[:5]]),
     ('fabricacao', 'Fabricação', 'Rituais do Altar e receitas do Nature Infuser.', ['magicblocks:mana_orb', 'magicblocks:blazesteel_ingot', 'magicblocks:smoldering_bracelet', 'magicblocks:portal_bracelet', 'magicblocks:manilium_cloth']),
     ('integracoes', 'Integrações', 'JEI, Tinkers, Silent Gear e Curios.', ['minecraft:book']),
@@ -2939,7 +3229,7 @@ HOME_TOPICS = [
 HOME_NEWS = [
     ('estruturas.html#reino-das-nuvens', 'magicblocks:cloud_block', 'Reino das Nuvens', 'Ilhas no céu do mundo, a pelo menos 2000 blocos uma da outra'),
     ('criaturas.html#rainha-das-harpias', 'magicblocks:harpy_queen_spawn_egg', 'Rainha das Harpias', 'As Provas do Céu, o Colar da Harpia e a Crina'),
-    ('criaturas.html#treinadora-renegada', 'magicblocks:renegade_harpy_spawn_egg', 'Harpias Renegadas', 'O Ninho nos picos e três treinos de harpia'),
+    ('criaturas.html#lider-renegada', 'magicblocks:renegade_harpy_spawn_egg', 'Harpias Renegadas', 'O Ninho nos picos e as missões da Líder'),
     ('dimensoes.html#dim-nether', 'magicblocks:ember_flower', 'Lagos de Lava', 'Bioma do Nether com gêiseres, garças, salamandras e borbulhas'),
     ('armas-e-armaduras.html#smoldering-bracelet', 'magicblocks:smoldering_bracelet', 'Braceletes novos', 'Fumegante, Lâminas, Portais e o modo guarda do Celeste'),
     ('armas-e-armaduras.html#manilium-sorcerer-coat', 'magicblocks:manilium_sorcerer_coat', 'Armaduras de mago', 'Mago Infernal e Feiticeiro de Manilium'),
@@ -3191,6 +3481,38 @@ def write(fname, text):
     with open(os.path.join(SITE, fname), 'w', encoding='utf-8') as f:
         f.write(text)
     print('ok', fname)
+
+
+MOB_ICON_FALLBACK.update({'command_boss': 'minecraft:command_block', 'capital_general': 'magicblocks:royal_sword', 'capital_king': 'magicblocks:royal_sword',
+                          'capital_xifty': 'magicblocks:rift_spear', 'capital_guard': 'minecraft:iron_sword', 'shopkeeper_smithy': 'magicblocks:silver_coin',
+                          'griffin': 'magicblocks:griffin_whistle', 'runic_wolf': 'magicblocks:runic_wolf_whistle',
+                          'ork_general_spawn_egg': 'magicblocks:war_cleaver', 'drowned_sovereign_spawn_egg': 'magicblocks:sovereign_trident',
+                          'capital_thief_spawn_egg': 'magicblocks:silver_coin'})
+RITUAIS.extend([
+    ('burning_soul_staff', 'Cajado da Alma Ardente', 'magicblocks:ancestral_staff', ['magicblocks:blazesteel_ingot'] * 4,
+     ['minecraft:blaze_rod', 'minecraft:blaze_rod', 'magicblocks:mana_orb', 'magicblocks:ember_heart'], 15000,
+     'magicblocks:burning_soul_staff', 'Evolui o Cajado Ancestral no <a href="armas-e-armaduras.html#burning-soul-staff">Cajado da Alma Ardente</a>.', ''),
+    ('command_boss', 'Bloco de Comando', 'magicblocks:mana_star',
+     ['magicblocks:fire_block', 'magicblocks:water_block', 'magicblocks:thunder_block', 'magicblocks:gilded_block'],
+     ['magicblocks:ice_block', 'magicblocks:redstone_block', 'magicblocks:tnt_block', 'magicblocks:mana_orb'], 30000,
+     'minecraft:command_block', 'Chama o <a href="criaturas.html#bloco-de-comando">Bloco de Comando</a> (chefe).',
+     'Os 7 blocos precisam ser os <b>Verdadeiros</b> (dados pelos golens).'),
+])
+
+HOME_NEWS[:0] = [
+    (CAPITAL_LINK, 'magicblocks:silver_coin', 'A Capital', 'Cidade voadora com lojas, Guilda, castelo, General, Rei e Cerco'),
+    ('criaturas.html#xifty', 'magicblocks:rift_spear', 'Rei, Xifty e Lança da Fenda', 'Quatro provações do Rei e um chefe que cai do céu'),
+    ('criaturas.html#bloco-de-comando', 'minecraft:command_block', 'Bloco de Comando', 'Chefe que executa comandos, no Santuário das planícies'),
+    ('criaturas.html#soberano-dos-afogados', 'magicblocks:sovereign_trident', 'Soberano dos Afogados', 'Cúpula no fundo do mar e o Tridente Soberano'),
+    ('criaturas.html#general-ork', 'magicblocks:war_cleaver', 'General Ork e a aldeia goblin', 'Pomar, Mina, Silo, Estoque e o Ataque dos Orks'),
+    ('criaturas.html#lider-renegada', 'magicblocks:renegade_necklace', 'Líder Renegada', 'Cinco missões e os elementos da harpia'),
+    ('criaturas.html#griffin-whistle', 'magicblocks:griffin_whistle', 'Montarias arcanas', 'Grifo e Lobo Rúnico, do Estábulo da Capital'),
+    ('armas-e-armaduras.html#mutant-tooth', 'magicblocks:mutant_tooth', 'Artefatos do Engenheiro', 'Dente de Mutante, monóculo, bússola e mais 10'),
+]
+del HOME_NEWS[12:]   # a página inicial mostra só as 12 novidades mais recentes
+DISPLAY.update({'magicblocks:mutant_tooth': 'Artefatos do Engenheiro', 'magicblocks:griffin_whistle': 'Montarias Arcanas',
+                'magicblocks:test_aura_wand': 'Auras e Minigames', 'magicblocks:reinforced_chestplate': 'Armadura Reforçada',
+                'magicblocks:cure_crystal': 'Loja do Médico'})
 
 
 write('index.html', home())
